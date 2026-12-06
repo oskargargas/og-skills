@@ -1,0 +1,49 @@
+# Workbook: tabs, filling the template, dashboards and chart data
+
+How `og-game-sales-report` fills [../assets/sales-report-template.xlsx](../assets/sales-report-template.xlsx) in workflow step 4. The finished example is [../assets/example-the-outer-worlds-2.xlsx](../assets/example-the-outer-worlds-2.xlsx); open it whenever a tab's intent is unclear.
+
+## Tabs, in this order
+
+| Tab | Holds |
+| --- | --- |
+| Executive summary | dashboard: verdict, 8 KPI tiles, platform split, 5 question-answer pairs, chart, method footer |
+| Wnioski | scorecard: the 2–3 sentence answer, 8 area cards with status (mocna strona / neutralnie / słabo), data limitations, confidence |
+| Diagramy | one data block per native chart; each block: title row, „Ustawienia:” row with the chart spec, header, data, source column |
+| Szacunek | assumptions with sources, methods A/B/C, „Synteza” range, revenue and budget coverage, cross-checks |
+| Ocena | every collected parameter: category, parameter, tool, platform, value, unit, read date, link, place on page, comment; sections 1–9 incl. controversies |
+| Gry porównawcze | one row per comparison game (columns A–AH), multipliers and medians as formulas |
+| Abonament | subscription context (owner, deals, cannibalisation); delete the tab when the game was not in a subscription |
+| Narzędzia | A: core tools with the concrete result each gave; B: additional tools actually used; counters |
+
+## Filling the template
+
+Edit the .xlsx with [../scripts/xlsx_cells.py](../scripts/xlsx_cells.py), not with openpyxl: openpyxl drops the native charts and turns empty chart titles into "None" when it saves.
+
+- `xlsx_cells.py dump BOOK.xlsx [TAB]` lists cells; `set BOOK.xlsx edits.json` writes values and formulas while keeping styles and charts; `charts` lists each chart's tab, anchor, title, axis limits and ranges; `chart-set` changes titles and axis limits; `rename` renames a tab when nothing references it.
+- Keep the edits in JSON files in the scratch folder, so a rebuild is one command and a reviewer can read what changed.
+- Placeholders: `[Gra]`, `[Poprzednia część]`, `[Gra porównawcza]`, `[Studio]`, `[…]`. Replace all of them; search the workbook for `[` before publishing.
+- Blue cells are inputs, green are formulas, red are unverified. Never overwrite a formula with a typed number; change the input it reads.
+- Gry porównawcze: rows 5–8 hold the studio's games and the predecessor, rows 9–23 the comparison games; Diagramy charts 1–2 read rows 5–12. Set column H/I flags („tak”) instead of editing formulas: the median, the single-game spread (Szacunek rows 31–33) and the count follow the flags. If you move a game to another row, update the Diagramy formulas that name it. Keep column D a real date with format `yyyy.mm`.
+- Szacunek: default assumptions (×20/×30/×50, Steam share 90%, PS5:Xbox, 55% and 65%) stay unless evidence says otherwise; B35 decides whether method B enters the range; inputs for the target game are blank. Rows 52–63 are the cross-check sources: replace the bracketed names, links and comments.
+- Ocena: clear sections the game does not need rather than leaving „Do uzupełnienia” rows; add rows for any new parameter.
+- Dates as real dates formatted `yyyy.mm` (never decimal years). Big-number tiles use number formats such as `0.0" mln kopii"`, `0.00"×"`, so values stay numeric.
+- After every rebuild run `check_formulas.py report.xlsx --order "'Szacunek'!D38" "'Szacunek'!D39" "'Szacunek'!D40" --placeholders --forbid <previous game's names> <off-limits terms>`. It re-evaluates every formula without cached values, checks lower ≤ central ≤ upper, and finds leftover placeholders and names in cells, tab names, chart titles, alt text and leftover shared strings. The terms are the previous game's names plus any names the user put off-limits; the skill ships no list of them. A bracket inside a quoted source (for example „[redacted]”) is not a placeholder; check each hit. SPARKLINE cells are Google-only and skipped. The blank template evaluates with zero errors; a filled report must too.
+- Fallback paths (no PS5 estimate, no Steam, free-to-play…) are in [estimation-method.md](estimation-method.md) section 0: remove the tiles and rows a path cannot fill.
+
+## Dashboard rules
+
+- Answer first: the verdict sentence on top, then tiles, then detail. Questions as section headings.
+- Each tile: label, one big number, context line, comparison line (red when worse than the benchmark), source line. 4–8 tiles per screen.
+- Platform tiles show rounded copies, share %, a bar (SPARKLINE with two values: platform and remainder) and the low–high range (for consoles: the published external estimate to the scaled one).
+- Mini line charts with comparison lines (the game in gold, predecessor purple, comparison game grey) are native charts placed over a tall row, because SPARKLINE draws one series only.
+- Wnioski cards: status chip, big number, unit line, 2–3 sentence evidence, basis (tab and section).
+- Big numbers are formulas that read Szacunek; the sentences around them are typed text. After the last number change, rewrite every sentence that quotes the range or a platform figure and search the workbook for the previous values.
+
+## Chart data blocks (Diagramy)
+
+- Never repeat a bound or a reference value on every row to draw a line. Put a line's two endpoints on their own rows under a bold group header row; blank cells break lines.
+- Sales by release date (the main chart): one row per game with a short label that states the horizon (e.g. „(2,5 roku)”), group in column C for point colours, the studio's games joined by a line, the target game's range as two horizontal dashed lines plus the central point.
+- Multiplier chart: compare like with like — global copies per Steam review for games and for the Boxleiter value converted to all platforms (×30 × total ÷ Steam), plus Boxleiter Steam-only values in grey.
+- Same-date sales vs players pairs only; review scores on the same platform; player curves aligned to the first full month after each game's Steam launch.
+- Keep the user's blank spacer rows: block start rows in Diagramy are fixed once the user has adjusted them.
+- Template chart axes are automatic; set fixed limits only when the data need them, and record them in the block's „Ustawienia:” row.

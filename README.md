@@ -50,9 +50,15 @@ Maintain shared memory and run records with a user-invoked skill. `/og-memory se
 
 Run `/og-context-structure` to restructure a project's agent context: root and nested `AGENTS.md`, topic files, rules and context hooks. It detects the harness it runs in (Claude Code, Codex, OpenCode, Pi, Cursor) and the harnesses the repo serves, reports what loads when in each, and proposes a lean, `AGENTS.md`-only layout as a numbered plan. It edits only the items you accept, following `technical-writing` and `writing-for-agents`, then prints a prompt that estimates context cost before and after, and suggests `/eliminate-no-op` and [ContextScope](https://github.com/open-mercato/context-scope) as next steps.
 
+### og-game-sales-report
+
+Estimate how well a released video game sold on every platform and deliver it as a Google Sheets report. The skill runs research subagents in two waves (comparison games, reception and press, interest first; date-aligned review counts and store ratings second), estimates sales with a review multiplier, a comparison-game median and platform ratios, and reports one range (lower bound, central value, upper bound) on every tab. Every number carries a public link and the place on the page.
+
+The workbook starts from [`assets/sales-report-template.xlsx`](skills/og-game-sales-report/assets/sales-report-template.xlsx): an Executive summary dashboard, a Wnioski scorecard, native charts, the estimate, all parameters, comparison games and the tool list. [`assets/example-the-outer-worlds-2.xlsx`](skills/og-game-sales-report/assets/example-the-outer-worlds-2.xlsx) is a finished report. A subagent with a Google Drive connector publishes and updates the Sheets version, and two experts from different model families (Fable and Astra tier) review the result before the final fixes. Bundled scripts read Steam review counts (also rescaled to past dates), SteamCharts player curves, edit the workbook without losing its charts, and check every formula, the range order and leftover names locally.
+
 ## Layout
 
-Each skill lives once in `skills/<name>/`, which is where the skills CLI installs from. To use a skill while working in this repo, `.agents/skills/<name>` (Codex) and `.claude/skills/<name>` (Claude Code) are symlinks to that folder, so both agents load the same files. `og-orchestrate`, `og-memory`, and `og-context-structure` are linked this way.
+Each skill lives once in `skills/<name>/`, which is where the skills CLI installs from. To use a skill while working in this repo, `.agents/skills/<name>` (Codex) and `.claude/skills/<name>` (Claude Code) are symlinks to that folder, so both agents load the same files. `og-orchestrate`, `og-memory`, `og-context-structure`, and `og-game-sales-report` are linked this way.
 
 ## License
 

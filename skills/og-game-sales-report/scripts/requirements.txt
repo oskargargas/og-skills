@@ -1,0 +1,4 @@
+# python3 -m venv .venv && .venv/bin/pip install -r requirements.txt ; run scripts with .venv/bin/python -I
+openpyxl==3.1.5
+pycel==1.0b30
+lxml==6.2.1
