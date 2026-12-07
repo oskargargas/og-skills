@@ -6,7 +6,7 @@ The review brief and merge procedure `og-game-sales-report` uses in workflow ste
 
 Two read-only experts in parallel, from two model families: an expert-tier Claude model (Fable) and an expert-tier Codex model (Astra). At least one must come from a different family than the author of the report, and no model reviews work it wrote. Neither gets your conclusions about weak spots: give them the material, not your verdict.
 
-Record each reviewer's actual provider and model from the spawn result (not from the request) in the final report. If one family is unavailable, say the cross-family check was skipped.
+Record each reviewer's actual provider and model in the final report: from the spawn result when it names the executed model, otherwise ask the reviewer to state it and mark it as self-reported. If one family is unavailable, say the cross-family check was skipped.
 
 ## Brief (adapt the paths)
 

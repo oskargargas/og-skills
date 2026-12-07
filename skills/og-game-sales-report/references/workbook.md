@@ -12,7 +12,7 @@ How `og-game-sales-report` fills [../assets/sales-report-template.xlsx](../asset
 | Szacunek | assumptions with sources, methods A/B/C, „Synteza” range, revenue and budget coverage, cross-checks |
 | Ocena | every collected parameter: category, parameter, tool, platform, value, unit, read date, link, place on page, comment; sections 1–9 incl. controversies |
 | Gry porównawcze | one row per comparison game (columns A–AH), multipliers and medians as formulas |
-| Abonament | subscription context (owner, deals, cannibalisation); delete the tab when the game was not in a subscription |
+| Abonament | subscription context (owner, deals, cannibalisation); without a subscription rename it „Właściciel” and keep the owner and publishing-model section, or blank it |
 | Narzędzia | A: core tools with the concrete result each gave; B: additional tools actually used; counters |
 
 ## Filling the template
@@ -36,9 +36,11 @@ Edit the .xlsx with [../scripts/xlsx_cells.py](../scripts/xlsx_cells.py), not wi
 - Each tile: label, one big number, context line, comparison line (red when worse than the benchmark), source line. 4–8 tiles per screen.
 - Platform tiles show rounded copies, share %, a bar (SPARKLINE with two values: platform and remainder) and the low–high range (for consoles: the published external estimate to the scaled one).
 - Mini line charts with comparison lines (the game in gold, predecessor purple, comparison game grey) are native charts placed over a tall row, because SPARKLINE draws one series only.
-- Wnioski cards: status chip, big number, unit line, 2–3 sentence evidence, basis (tab and section).
-- When a fallback gives a tile another meaning, change its label and its number format together (`{"value": …, "style": "<cell with the right format>"}` in `xlsx_cells.py set`); a format such as `0.0" mln graczy"` carries its unit.
-- Blank chart blocks a path cannot fill and list the charts the Drive operator should delete; `xlsx_cells.py` cannot delete charts. `chart-set` can change titles, axis limits and data ranges.
+- Wnioski cards: status chip, big number, unit line, 2–3 sentence evidence, basis (tab and section). The chip fills in the template are fixed per cell, not tied to the text: the Drive operator sets each chip's fill to its status (mocna strona – blue, neutralnie – grey, słabo – red), best with conditional formatting on the chip text.
+- Big-number formats round: `0.0" mln"` shows 0.82 as „0,8”. Use two decimals below 1 million (or thousands of copies) so the tile matches the sentences.
+- When a fallback gives a tile another meaning, change its label and its number format together: `{"value": …, "numFmt": "0\" tys. kopii\""}` in `xlsx_cells.py set`, or `"style": "<cell>"` to copy a cell's style as it was before the run. A format such as `0.0" mln graczy"` carries its unit; for games under ~0.3 million use thousands.
+- Chart 5 has room for rows 87–101 (15 months); for longer early-access curves plot every second month or quarters and say so in the „Ustawienia:” row.
+- Blank chart blocks a path cannot fill and list the charts the Drive operator should delete; `xlsx_cells.py` cannot delete charts. `chart-set` can change titles, axis titles, axis limits and data ranges, and delete a series. Chart 1 in the template has a category axis: the Drive operator switches it to a continuous date axis after the upload.
 - Big numbers are formulas that read Szacunek; the sentences around them are typed text. After the last number change, rewrite every sentence that quotes the range or a platform figure and search the workbook for the previous values.
 
 ## Chart data blocks (Diagramy)

@@ -51,6 +51,11 @@ def current(appid):
     pos, neg, buyers = first("nReviewsPositive"), first("nReviewsNegative"), first("nReviewsSteamPurchase")
     if pos is None or neg is None or buyers is None:
         raise SteamError("review counts missing from filter_options; the page layout may have changed")
+    try:  # the histogram starts at the first review: the early-access start for early-access games
+        hist = json.loads(fetch(f"https://store.steampowered.com/appreviewhistogram/{appid}?l=english&review_score_preference=1")[1])
+        first = dt.datetime.fromtimestamp(hist["results"]["start_date"], dt.timezone.utc).date().isoformat()
+    except Exception:
+        first = None
     title = re.search(r'id="appHubAppName"[^>]*>([^<]*)<', page) or re.search(r"<title>([^<]*)", page)
     release = re.search(r'<div class="date">([^<]*)', page)
     total = pos + neg
@@ -61,6 +66,8 @@ def current(appid):
         "reviews_all": total,
         "positive_pct_all": round(100 * pos / total, 1) if total else None,
         "reviews_steam_purchasers": buyers,
+        "first_review_date": first,
+        "note": "positive_pct_all covers all purchase types; Steam does not publish % positive for purchasers only",
         "source": f"https://store.steampowered.com/app/{appid}/",
         "place": "Customer reviews -> Purchase type: All / Steam purchasers (all languages)",
     }

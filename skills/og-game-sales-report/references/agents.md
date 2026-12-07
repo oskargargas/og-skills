@@ -35,6 +35,10 @@ step 6:  expert A ┐ in parallel, both read-only
          expert B ┘
 ```
 
+## Skill version
+
+Commit changes to this skill before starting a report run, and record the commit in the report's handoff notes; a run that starts on uncommitted text may follow rules that change under it.
+
 ## Brief checklist
 
 Each brief is the only context a subagent has.

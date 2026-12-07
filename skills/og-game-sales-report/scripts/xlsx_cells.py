@@ -15,13 +15,17 @@ EDITS.json: {"Sheet name": {"A1": value, ...}, ...}; value is a number, true/fal
 (a string starting with "=" is a formula), null (clear the value, keep the cell style), or
 {"text": "=literal"} for text that starts with "=" (avoid it: openpyxl and Excel read such text as a
 formula). The cell keeps its style; {"value": v, "style": "B6"}
-copies the style of another cell on the same sheet. A replaced cell loses its hyperlink.
+copies the style of another cell on the same sheet (read before this run's edits), and
+{"value": v, "numFmt": "0\" tys. kopii\""} keeps the cell's style but changes its number format.
+A replaced cell loses its hyperlink.
 
 Every save drops all cached formula results (the workbook is marked for full recalculation; Google
 Sheets recalculates on import) and removes shared strings no cell uses, so replaced text leaves the file.
 
 CHARTS.json: {"chart4": {"title": "new title", "axis": {"l": {"min": 0, "max": null}},
-"ranges": {"Diagramy!$A$124:$A$128": "Diagramy!$A$125:$A$128"}}}; "ranges" replaces data references
+"ranges": {"Diagramy!$A$124:$A$128": "Diagramy!$A$125:$A$128"}, "axis_titles": {"l": "Kopie"},
+"delete_series": ["Diagramy!$E$6"]}}; "delete_series" removes the series whose name reference (c:tx) or
+values reference matches; "axis_titles" edits existing axis titles; "ranges" replaces data references
 exactly as `charts` prints them (cached chart values are dropped). The axis key is
 the axis position (l, r, b, t); null removes a limit (automatic scaling). A new title also replaces the
 chart's alt text. chart-set cannot add a title to an untitled chart or change axis titles.
@@ -82,8 +86,12 @@ class Book:
         for s in wb.find("m:sheets", NS):
             t = target[s.get("{%s}id" % NS["r"])].lstrip("/")
             self.sheets[s.get("name")] = t if t.startswith("xl/") else "xl/" + t
-        for sheet in self.sheets:
+        self.original_style = {}
+        for sheet, part in self.sheets.items():
             self.unshare(sheet)
+            for c in self.tree(part).iter(M + "c"):
+                if c.get("s"):
+                    self.original_style[(sheet, c.get("r"))] = c.get("s")
         self.shared = []
         if "xl/sharedStrings.xml" in self.files:
             for si in self.tree("xl/sharedStrings.xml").findall("m:si", NS):
@@ -226,9 +234,10 @@ class Book:
         return etree.SubElement(row, M + "c", r=ref)
 
     def set_cell(self, sheet, ref, value):
-        style = None
+        style = numfmt = None
         if isinstance(value, dict) and "value" in value:
             style = value.get("style")
+            numfmt = value.get("numFmt")
             value = value["value"]
         c = self.find_cell(sheet, ref)
         links = self.tree(self.sheets[sheet]).find("m:hyperlinks", NS)
@@ -242,9 +251,14 @@ class Book:
             c.remove(child)
         c.attrib.pop("t", None)
         if style:
-            src = self.find_cell(sheet, style, create=False)
-            if src is not None and src.get("s"):
-                c.set("s", src.get("s"))
+            src_s = self.original_style.get((sheet, style.upper()))
+            if src_s is None:
+                src = self.find_cell(sheet, style, create=False)
+                src_s = src.get("s") if src is not None else None
+            if src_s:
+                c.set("s", src_s)
+        if numfmt:
+            c.set("s", str(self.style_with_numfmt(int(c.get("s") or 0), numfmt)))
         if value is None:
             return
         if isinstance(value, dict) and "text" in value:
@@ -267,6 +281,29 @@ class Book:
                 t.set("{http://www.w3.org/XML/1998/namespace}space", "preserve")
         else:
             raise ValueError(f"{sheet}!{ref}: unsupported value {value!r}")
+
+    def style_with_numfmt(self, xf_index, code):
+        """Clone cell style xf_index with number format `code`; return the new style index."""
+        st = self.tree("xl/styles.xml")
+        fmts = st.find("m:numFmts", NS)
+        if fmts is None:
+            fmts = etree.Element(M + "numFmts", count="0")
+            st.insert(0, fmts)
+        fid = None
+        for f in fmts.findall("m:numFmt", NS):
+            if f.get("formatCode") == code:
+                fid = int(f.get("numFmtId"))
+        if fid is None:
+            fid = max([163] + [int(f.get("numFmtId")) for f in fmts.findall("m:numFmt", NS)]) + 1
+            etree.SubElement(fmts, M + "numFmt", numFmtId=str(fid), formatCode=code)
+            fmts.set("count", str(len(fmts)))
+        xfs = st.find("m:cellXfs", NS)
+        new = etree.fromstring(etree.tostring(xfs.findall("m:xf", NS)[xf_index]))
+        new.set("numFmtId", str(fid))
+        new.set("applyNumberFormat", "1")
+        xfs.append(new)
+        xfs.set("count", str(len(xfs.findall("m:xf", NS))))
+        return len(xfs.findall("m:xf", NS)) - 1
 
     def mark_recalc(self):
         wb = self.tree("xl/workbook.xml")
@@ -361,6 +398,22 @@ class Book:
                     for attr in ("descr", "title"):
                         if pr.get(attr):
                             pr.set(attr, spec["title"] or "")
+        for ref in spec.get("delete_series") or []:
+            sers = [ser for ser in root.iter("{%s}ser" % NS["c"])
+                    if any(f.text == ref for f in ser.iter("{%s}f" % NS["c"]))]
+            if not sers:
+                raise ValueError(f"{chart} has no series referencing {ref!r}")
+            for ser in sers:
+                ser.getparent().remove(ser)
+        for pos, text in (spec.get("axis_titles") or {}).items():
+            ax = [a for a in root.iter("{%s}valAx" % NS["c"], "{%s}dateAx" % NS["c"], "{%s}catAx" % NS["c"])
+                  if a.find("c:axPos", NS).get("val") == pos]
+            runs = ax[0].findall("c:title//a:t", NS) if ax else []
+            if not runs:
+                raise ValueError(f"{chart} has no axis title at {pos} to edit")
+            runs[0].text = text
+            for t in runs[1:]:
+                t.text = ""
         for old, new in (spec.get("ranges") or {}).items():
             hits = [f for f in root.iter("{%s}f" % NS["c"]) if f.text == old]
             if not hits:

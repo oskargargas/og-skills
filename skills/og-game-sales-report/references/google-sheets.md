@@ -12,7 +12,7 @@ The procedure and chart specs `og-game-sales-report` gives the Drive-capable sub
 ## First publish
 
 1. Upload the local .xlsx to the target folder and convert it to a Google Sheet. Keep the folder's permissions; share nothing.
-2. The bundled template already carries 11 native charts; do not create them again. Restore what the import drops: chart subtitles and custom point labels from each block's „Ustawienia:” row. Hide gridlines on both dashboard tabs and make Executive summary the default tab.
+2. The bundled template already carries 11 native charts; do not create them again. Restore what the import drops: chart subtitles and custom point labels (chart 1 labels each point with column A) from each block's „Ustawienia:” row. Set the Wnioski status-chip fills to match their text and fix big-number formats that round away the headline (see workbook.md). Hide gridlines on both dashboard tabs and make Executive summary the default tab.
 3. Read back key cells and the formula error count. Export the dashboard tabs to PDF (Drive exports PDF, not PNG; render PNG pages from the PDF locally when an image is needed) into a scratch folder.
 
 ## Updating an existing workbook

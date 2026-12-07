@@ -40,4 +40,6 @@ Start D, B and C at once and A when D has returned the announcement dates (see [
 
 Sources that often block automated reading: SteamDB, Google Trends, PlayStation Store, X and LinkedIn. Ask a browser-capable agent, use an archive copy, or record the value as unavailable.
 
+When the user points to earlier reports or research folders, reuse their sourced facts about shared comparison games with the original reading dates, and re-check anything that becomes a headline number.
+
 When results arrive, read the summary, then open the JSON for exact values and places. Re-verify anything that will become a headline number.

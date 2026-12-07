@@ -10,11 +10,13 @@ The method needs a paid game on Steam with a few hundred purchaser reviews. Chec
 
 | Situation | What changes |
 | --- | --- |
-| No external PS5 estimate | Leave B10 empty, so PS5 and Xbox stay blank and B35 turns „nie” (method B is global, method A then covers PC only, so they must not be averaged). Either report PC only and say so, or enter a PS5/Steam ratio from comparison games with a known platform split, labelled „Założenie analityka”, replace C24:E24 with Steam × ratio and set B35 to „tak”. |
+| PC only (not on consoles) | Leave rows 10–13, 24–25 and the console cross-check rows 57–59 blank, clear the console tiles, and keep B35 = „tak” when the comparison games' sales are also PC-only or global sales of PC-only games. |
+| No external PS5 estimate | Leave B10 empty, so PS5 and Xbox stay blank, and set B35 to „nie” (method B is global, method A then covers PC only, so they must not be averaged). Either report PC only and say so, or enter a PS5/Steam ratio from comparison games with a known platform split, labelled „Założenie analityka”, replace C24:E24 with Steam × ratio and set B35 to „tak”. |
 | Not on PlayStation or not on Xbox | Clear that platform's row in method A and its tile on Executive summary; adjust the „ok. 2 × Steam” sanity check. Without PlayStation, Xbox cannot come from PS5: replace C25:E25 with Steam × an Xbox/Steam ratio labelled „Założenie analityka” (from comparison games with a known split) and set B35 by hand. |
 | Not on Steam, or console only | Methods A and B do not apply. Report the external estimates, publisher statements and store-rating calibrations (section 7) as a range of independent sources. State that no review-based estimate exists. |
 | Free-to-play | Copies are not meaningful. Report players and revenue signals, and drop the sales tiles and the budget coverage. |
 | Early access | Count reviews and sales from the early-access start and say so; the store page shows only the 1.0 date, so take the early-access start from SteamDB or the publisher. Use it for `steamcharts.py --launch` and Gry porównawcze column D, and add the 1.0 curve as an extra series in chart 5. Pick comparison games that also went through early access. |
+| Launched less than ~6 months ago | Report a status to date, not a long-run result, and say so in the verdict. Compare with the predecessor and comparison games at the same age (reviews and players N weeks after launch, from `steam_reviews.py --at`), not with their lifetime totals; for an early-access game give both alignments, from the early-access start and from 1.0. Multipliers fitted on long-run totals are uncertain this early („Założenie analityka”), so widen the range: set D40 to the largest of method A high, method B, the highest single-game multiplier (D32) and the highest independent model ÷ Steam's share, and say so in F40. Check for events that inflate reviews in the first weeks (Steam Awards nominations in late November, sales, giveaways). |
 | Official sales figure for the target game itself | Anchor on it: see section 3, variant A-anchor. The target game never enters the method-B median (that would count its own figure twice). |
 | Only store ratings for consoles | Show consoles as a scenario outside the sum: store ratings × copies per rating from at least 2 comparison pairs on the same store, market and similar date, labelled „Założenie analityka”. Blank B10 and C38 (ratings are not copies), set B35 by hand and call the total „PC” or name the platforms it covers. |
 | Other consoles (PS4, Xbox One, Switch) | Relabel the Xbox row and tile or put them in the cross-check rows; one row per platform family. When the store shows no ratings (eShop), say the platform is unknown, never zero. |
@@ -48,7 +50,7 @@ The method needs a paid game on Steam with a few hundred purchaser reviews. Chec
 **A-anchor: official figure plus growth.** When the publisher announced the target game's own sales on a platform, that figure beats any multiplier. Steam (or PC) copies = official figure + (purchaser reviews today − purchaser reviews on the announcement date, from `steam_reviews.py --at`) × multiplier. Use the game's own copies-per-review at the announcement as the base multiplier and the public ×20–×55 band for low and high. Write it in C22:E22, put the official figure and the dated review count in the cross-check rows with their sources, and relabel B22. The announcement is a floor for that platform only.
 
 **B: comparison-game median.**
-- For each median game, divide global copies by its purchaser reviews on the announcement date. The target game is never in the median.
+- For each median game, divide global copies by its purchaser reviews on the announcement date. The target game is never in the median. A predecessor calibrates either method A (as the base multiplier) or method B (as a median game), never both; otherwise the two methods repeat one data point and the report must say they are not independent.
 - Target copies = the target's purchaser reviews × the median.
 - Rows 31–32 show the lowest and highest single-game multiplier, and row 33 the number of games. Both read the column H flags, so changing the set updates them.
 - Report this spread. A leave-one-out median hides it.
@@ -72,7 +74,7 @@ The method needs a paid game on Steam with a few hundred purchaser reviews. Chec
 
 ## 5. Platform split
 
-- **Other PC stores** = Steam × (1 − s) / s, where s is Steam's share of PC sales (B9). „Założenie analityka”: Steam is usually the large majority of PC sales. Lower s when the game is also sold in a platform holder's own PC store.
+- **Other PC channels** = Steam × (1 − s) / s, where s is the share of PC licences bought directly on Steam (B9). Steam keys sold in other shops count as „other channels” (they show up as the gap between „All” and purchaser reviews); do not confuse s with Steam's share of PC revenue. „Założenie analityka”: Steam is usually the large majority of PC sales. Lower s when the game is also sold in a platform holder's own PC store.
 - **PS5** = external PS5 estimate × (purchaser reviews today ÷ purchaser reviews on the estimate's date), in B10 × B12, for the base and high variants; the low variant keeps the estimate as published (C24 = B10).
   - This does not depend on the Boxleiter multiplier, so the platform tile shows a range from the published to the scaled figure.
   - The scaling assumes PS5 sales grow like Steam reviews („Założenie analityka”).
@@ -112,5 +114,6 @@ The method needs a paid game on Steam with a few hundred purchaser reviews. Chec
 - An executive's earnings-call comment on a whole segment does not name the game. Use it as context only.
 - A journalist's summary is not a quote; attribute it to the outlet.
 - Single Google Trends phrases distort comparisons, because one-word titles catch everything. Use topics, and never abbreviations. A topic returns 0 for months without data: leave those cells blank, never plot them as zero.
+- Steam Awards nominations (late November) and big sales can produce a burst of short positive reviews; check the histogram week by week before reading a trend.
 - Reception can change years after launch (ports, updates). Check `steam_reviews.py --split DATE` around major events and report the before/after % positive.
 - Metacritic User Scores rest on small samples. Prefer Steam reviews as the main player signal.
