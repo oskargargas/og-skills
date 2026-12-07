@@ -374,6 +374,7 @@ class Book:
                 "sheet": places.get(name, (None, None))[0],
                 "anchor": places.get(name, (None, None))[1],
                 "title": "".join(title.itertext()) if title is not None else None,
+                "types": sorted({el.tag.split("}")[1] for el in root.find("c:chart/c:plotArea", NS) if el.tag.endswith("Chart")}),
                 "axis_titles": ["".join(t.itertext()) for t in root.iter("{%s}title" % NS["c"]) if t is not title],
                 "axis_limits": axes,
                 "ranges": sorted({f.text for f in root.iter("{%s}f" % NS["c"])}),

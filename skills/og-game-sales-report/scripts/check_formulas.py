@@ -15,10 +15,13 @@ Checks, each failing the run (exit 1):
 - --notes: no cell contains working notes meant for agents (TODO, FIXME, brief, subagent, "operator Drive",
   "agent "); check each hit, a quoted source can use the words legitimately.
 - --layout TEMPLATE.xlsx: the Executive summary keeps the template's fixed layout – tile labels, question
-  headings, headline formulas, number formats, merged ranges and chart anchors – and the Szacunek
+  headings, headline formulas, source lines (must start with „Źródło”), number formats, merged ranges and chart anchors – and the Szacunek
   budget block (rows 66–77) keeps its labels and formulas. Reports stay comparable side by side.
---show prints the evaluated value of the given cells. SPARKLINE cells are skipped: only Google Sheets
-evaluates them.
+  Dashboard charts must keep their anchors and chart types. Texts longer than the dashboard fits
+  (description I1 over 250 characters, context lines over 200) are listed as warnings.
+--show prints the evaluated value of the given cells. Sheets-only formulas (SPARKLINE and anything
+else Google Sheets exported as __xludf.DUMMYFUNCTION) are skipped and counted: only Google Sheets
+evaluates them. Prefer Excel-compatible functions (SUMIFS, COUNTIFS, SUMPRODUCT) in chart helpers.
 
 Needs openpyxl and pycel (tested with openpyxl 3.1.5, pycel 1.0b30): run with a venv's python and -I.
 """
@@ -89,9 +92,11 @@ def scan_parts(path, forbid, placeholders, cell_hits):
 
 
 ES = "Executive summary"
-FIXED_ES = ["B7", "F7", "J7", "N7", "B8", "F8", "J8", "N8", "J10", "N10", "B13", "F13", "J13", "N13",
+FIXED_ES = ["B7", "F7", "J7", "N7", "B8", "F8", "J8", "N8", "J10", "N10",
+            "B13", "F13", "J13", "N13",
             "B20", "B21", "F21", "J21", "N21", "B22", "F22", "J22", "N22", "B23", "F23", "J23", "N23",
             "B24", "F24", "J24", "N24", "B28", "J28", "B29", "B31", "B33", "B35", "B37"]
+SOURCE_ES = ["B11", "F11", "J11", "N11", "J17", "N17", "B26"]  # source lines: free text, must start with „Źródło”
 FORMATS_ES = ["B8", "F8", "J8", "N8", "N10", "J14", "N14"]
 FIXED_SZ = [f"{c}{r}" for r in range(66, 78) for c in "A"] + [f"B{r}" for r in range(71, 78)]
 
@@ -101,7 +106,10 @@ def chart_anchors(path):
     spec = importlib.util.spec_from_file_location("xlsx_cells", os.path.join(os.path.dirname(os.path.abspath(__file__)), "xlsx_cells.py"))
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
-    return sorted((c["sheet"], c["anchor"]) for c in mod.Book(path).charts() if c["sheet"] == ES)
+    return sorted((c["sheet"], c["anchor"], tuple(c["types"])) for c in mod.Book(path).charts() if c["sheet"] == ES)
+
+
+LENGTH_LIMITS = [("I1", 250)] + [(f"{c}{r}", 200) for r in (9, 10, 15, 16, 25) for c in "BFJN"]
 
 
 def check_layout(report_wb, report_path, template_path):
@@ -118,6 +126,11 @@ def check_layout(report_wb, report_path, template_path):
             if want != got:
                 bad += 1
                 print(f"LAYOUT {sheet}!{ref}: expected {str(want)[:70]!r}, found {str(got)[:70]!r}")
+    for ref in SOURCE_ES:
+        got = report_wb[ES][ref].value
+        if not (isinstance(got, str) and got.startswith("Źródło")):
+            bad += 1
+            print(f"LAYOUT {ES}!{ref} must be the tile's source line starting with „Źródło”, found {str(got)[:70]!r}")
     for ref in FORMATS_ES:
         want, got = tpl[ES][ref].number_format, report_wb[ES][ref].number_format
         if want != got:
@@ -128,9 +141,17 @@ def check_layout(report_wb, report_path, template_path):
     if want != got:
         bad += 1
         print(f"LAYOUT merged ranges differ: missing {sorted(set(want) - set(got))[:8]}, extra {sorted(set(got) - set(want))[:8]}")
-    if chart_anchors(template_path) != chart_anchors(report_path):
+    want, got = chart_anchors(template_path), chart_anchors(report_path)
+    trends = report_wb[ES]["F14"].value
+    if isinstance(trends, str) and trends.lower().startswith("brak danych"):
+        want = [c for c in want if c[1] != "F16"]  # no Trends data: the mini chart is removed, never repurposed
+    if want != got:
         bad += 1
-        print(f"LAYOUT dashboard charts differ: expected {chart_anchors(template_path)}, found {chart_anchors(report_path)}")
+        print(f"LAYOUT dashboard charts differ (sheet, anchor, type): expected {want}, found {got}")
+    for ref, limit in LENGTH_LIMITS:
+        v = report_wb[ES][ref].value
+        if isinstance(v, str) and not v.startswith("=") and len(v) > limit:
+            print(f"WARNING {ES}!{ref} has {len(v)} characters (limit {limit}); it may be cut off in the export")
     print(f"layout differences {bad}")
     return bad
 
@@ -157,7 +178,7 @@ def main():
         wb.save(clean)  # the saved copy carries no cached results, so pycel must compute everything
         sys.modules.setdefault("check_formulas", sys.modules[__name__])
         xl = ExcelCompiler(filename=clean, plugins=["check_formulas"])
-        failures = total = errors = 0
+        failures = total = errors = sheets_only = 0
         forbid = [t.lower() for t in args.forbid]
         notes = ["todo", "fixme", "brief", "subagent", "operator drive", "agent "] if args.notes else []
         cell_hits = set()
@@ -179,7 +200,10 @@ def main():
                         if args.placeholders and not v.startswith("=") and PLACEHOLDER.search(v):
                             failures += 1
                             print(f"PLACEHOLDER {ws.title}!{c.coordinate}: {v[:90]}")
-                    if not (isinstance(v, str) and v.startswith("=")) or "SPARKLINE" in v.upper():
+                    if not (isinstance(v, str) and v.startswith("=")):
+                        continue
+                    if "SPARKLINE" in v.upper() or "DUMMYFUNCTION" in v.upper():
+                        sheets_only += 1
                         continue
                     total += 1
                     try:
@@ -195,7 +219,7 @@ def main():
                     if is_error(res):
                         errors += 1
                         print(f"ERROR {ws.title}!{c.coordinate} {v[:70]} -> {str(res)[:160]}")
-        print(f"formulas {total} errors {errors}")
+        print(f"formulas {total} errors {errors} sheets-only (not evaluated) {sheets_only}")
         failures += scan_parts(args.path, forbid, args.placeholders, cell_hits)
         failures += errors
         if args.order:
