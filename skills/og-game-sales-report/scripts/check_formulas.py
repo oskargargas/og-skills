@@ -97,7 +97,7 @@ FIXED_ES = ["B7", "F7", "J7", "N7", "B8", "F8", "J8", "N8", "J10", "N10",
             "B20", "B21", "F21", "J21", "N21", "B22", "F22", "J22", "N22", "B23", "F23", "J23", "N23",
             "B24", "F24", "J24", "N24", "B28", "J28", "B29", "B31", "B33", "B35", "B37"]
 SOURCE_ES = ["B11", "F11", "J11", "N11", "J17", "N17", "B26"]  # source lines: free text, must start with „Źródło”
-FORMATS_ES = ["B8", "F8", "J8", "N8", "N10", "J14", "N14"]
+FORMATS_ES = ["B8", "F8", "J8", "N8", "N10", "F14", "J14", "N14"]
 FIXED_SZ = [f"{c}{r}" for r in range(66, 78) for c in "A"] + [f"B{r}" for r in range(71, 78)]
 
 

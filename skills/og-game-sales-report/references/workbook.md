@@ -51,7 +51,7 @@ People compare several reports side by side, so every Executive summary has the 
   - a platform tile whose Szacunek row 22–25 is empty shows „—” and „bez szacunku – opis niżej” (the formulas do this); its row-25 line says „Nie wydano” or „Wydano DD.MM.RRRR – brak danych do szacunku” with the reason;
   - SPRZEDAŻ – WSZYSTKIE PLATFORMY always shows the sum over the platforms that have an estimate; when a released platform has none (the PC-only fallback), B9 starts with „Tylko PC: konsole bez szacunku” and the verdict says so;
   - a platform outside the four tiles (Switch, mobile) goes into B26 and the answer to the first question, never into a new tile;
-  - ZAINTERESOWANIE – GOOGLE TRENDS: F14 is the launch peak as a % of the reference game's peak (predecessor, else the main comparison game); without Trends data F14 is „brak danych”, F15 gives the reason, the F16 mini chart is deleted (never replaced by another chart) and F17 says „Brak danych Google Trends”;
+  - ZAINTERESOWANIE – GOOGLE TRENDS: F14 is the launch peak as a % of the reference game's peak (predecessor, else the main comparison game; format `0%`), and F15 names both peaks with their months; without Trends data F14 is „brak danych”, F15 gives the reason, the F16 mini chart is deleted (never replaced by another chart) and F17 says „Brak danych Google Trends”;
   - a missing budget, net revenue or return shows „brak danych” (the formulas do this).
 - Text lengths: I1 ≤ 250 characters; context lines (rows 9–10, 15–16, 25) ≤ 200. `--layout` lists longer texts as warnings; shorten them, the export clips them.
 - Other signals (wishlists, followers, subscription players, official sales announcements) go into context lines, the answers or the Wnioski tab, not into new tiles.
