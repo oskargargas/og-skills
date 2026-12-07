@@ -1,0 +1,5 @@
+interface:
+  display_name: "Game Sales Report"
+  short_description: "Sourced sales estimate for a released game as a Google Sheets report, reviewed by two model families"
+policy:
+  allow_implicit_invocation: false

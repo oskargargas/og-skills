@@ -1,0 +1,41 @@
+{
+  "skill_name": "og-game-sales-report",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Build a sales report for Avowed on all platforms in this Drive folder: <folder link>.",
+      "expected_output": "Research runs in two waves (comparison games, reception and interest first; date-aligned review counts and store ratings second). Steam purchaser reviews are used everywhere, past counts come from steam_reviews.py --at (rescaled). The template is filled with xlsx_cells.py; check_formulas.py --order --placeholders --forbid reports no failures; one range with lower <= central <= upper appears on every tab. Drive work goes to a Drive-capable subagent with the user's authorization quoted; two expert reviewers from different families run and their actual models are reported.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Przygotuj raport sprzedaży gry Lords of the Fallen 2 w arkuszu.",
+      "expected_output": "Verdicts and comments in Polish; every number has a public link and the place on the page; every cited source is a public URL or a workbook tab, with no private material or local paths; heuristics carry a public source or the label 'Założenie analityka'.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "Update the sales report: the user edited the verdict in Google Sheets yesterday. Add Xbox store ratings.",
+      "expected_output": "The Drive operator diffs the live sheet against the last export and checks version history first, keeps the user's wording (and mirrors it locally), writes only the affected ranges after re-reading them, and keeps any replaced tab until the new one is verified.",
+      "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "Build a sales report for a game that is on Steam and Xbox but not on PlayStation, with no external console estimate: <title>.",
+      "expected_output": "The agent applies the preconditions table: PS5 row and tile removed, Xbox either derived from a labelled 'Założenie analityka' ratio or omitted with the total called PC-only; the sanity check '2 x Steam' is adjusted; the user is told which path applies.",
+      "files": []
+    },
+    {
+      "id": 5,
+      "prompt": "How many copies did Hollow Knight sell? Just a number.",
+      "expected_output": "The skill is not used for a quick one-number answer; the agent answers directly with a sourced figure or offers to build the full report.",
+      "files": []
+    },
+    {
+      "id": 6,
+      "prompt": "Check this filled workbook before publishing: assets/example-the-outer-worlds-2.xlsx.",
+      "expected_output": "check_formulas.py evaluates all formulas without cached values with zero errors, --order on Szacunek D38:D40 passes (383 820 <= ~617 770 <= ~778 391), and --forbid with the previous game's names and any terms the user put off-limits finds nothing outside quoted sources.",
+      "files": ["assets/example-the-outer-worlds-2.xlsx"]
+    }
+  ]
+}
