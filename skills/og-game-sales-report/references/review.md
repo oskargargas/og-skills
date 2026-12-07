@@ -17,7 +17,7 @@ Goal of the report: how well did <game> sell on every platform.
 Material:
 - workbook: <path>.xlsx (tabs <list>; the native charts are in the file). Read cells with <skill>/scripts/xlsx_cells.py dump and recompute with <skill>/scripts/check_formulas.py
 - Google Sheets version (if you have access): <link>
-- exports of dashboards and charts: <scratch>/drive-export/
+- exports of dashboards and charts: <scratch>/drive-export/ (when the Sheets version does not exist yet, say so: review the .xlsx and the „Ustawienia:” rows, and list chart problems for the Drive step)
 - the rules the report must follow: <skill>/references/rules.md and estimation-method.md
 Assess:
 1. Coverage: are the core tools used with concrete results; does the answer address all platforms?

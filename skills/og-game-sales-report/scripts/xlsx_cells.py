@@ -20,7 +20,9 @@ copies the style of another cell on the same sheet. A replaced cell loses its hy
 Every save drops all cached formula results (the workbook is marked for full recalculation; Google
 Sheets recalculates on import) and removes shared strings no cell uses, so replaced text leaves the file.
 
-CHARTS.json: {"chart4": {"title": "new title", "axis": {"l": {"min": 0, "max": null}}}}; the axis key is
+CHARTS.json: {"chart4": {"title": "new title", "axis": {"l": {"min": 0, "max": null}},
+"ranges": {"Diagramy!$A$124:$A$128": "Diagramy!$A$125:$A$128"}}}; "ranges" replaces data references
+exactly as `charts` prints them (cached chart values are dropped). The axis key is
 the axis position (l, r, b, t); null removes a limit (automatic scaling). A new title also replaces the
 chart's alt text. chart-set cannot add a title to an untitled chart or change axis titles.
 
@@ -359,6 +361,15 @@ class Book:
                     for attr in ("descr", "title"):
                         if pr.get(attr):
                             pr.set(attr, spec["title"] or "")
+        for old, new in (spec.get("ranges") or {}).items():
+            hits = [f for f in root.iter("{%s}f" % NS["c"]) if f.text == old]
+            if not hits:
+                raise ValueError(f"{chart} has no data reference {old!r}")
+            for f in hits:
+                f.text = new
+                cache = f.getnext()
+                if cache is not None and cache.tag in ("{%s}numCache" % NS["c"], "{%s}strCache" % NS["c"]):
+                    f.getparent().remove(cache)
         for pos, lim in (spec.get("axis") or {}).items():
             hit = [ax for ax in root.iter("{%s}valAx" % NS["c"], "{%s}dateAx" % NS["c"], "{%s}catAx" % NS["c"])
                    if ax.find("c:axPos", NS).get("val") == pos]

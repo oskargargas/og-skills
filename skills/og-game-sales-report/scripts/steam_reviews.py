@@ -4,6 +4,7 @@
 Usage:
   steam_reviews.py APPID [APPID ...]                 current counts: all purchase types and Steam purchasers
   steam_reviews.py --at YYYY-MM-DD APPID [APPID ...] estimated Steam-purchaser count at the end of a past day
+  steam_reviews.py --split YYYY-MM-DD APPID [...]    % positive before and after a date (reception trend)
 
 The review histogram is the only dated source, and its totals match neither "All" nor
 "Steam purchasers". `--at` therefore rescales it: purchasers_now x histogram(date) / histogram_total,
@@ -50,12 +51,12 @@ def current(appid):
     pos, neg, buyers = first("nReviewsPositive"), first("nReviewsNegative"), first("nReviewsSteamPurchase")
     if pos is None or neg is None or buyers is None:
         raise SteamError("review counts missing from filter_options; the page layout may have changed")
-    title = re.search(r"<title>([^<]*)", page)
+    title = re.search(r'id="appHubAppName"[^>]*>([^<]*)<', page) or re.search(r"<title>([^<]*)", page)
     release = re.search(r'<div class="date">([^<]*)', page)
     total = pos + neg
     return {
         "appid": appid,
-        "name": title.group(1).replace(" on Steam", "").strip() if title else None,
+        "name": re.sub(r"^Save \d+% on |\s+on Steam$", "", title.group(1).strip()) if title else None,
         "release": release.group(1) if release else None,
         "reviews_all": total,
         "positive_pct_all": round(100 * pos / total, 1) if total else None,
@@ -108,15 +109,34 @@ def at_date(appid, day):
     }
 
 
+def split(appid, day):
+    url, buckets = histogram(appid)
+    cutoff = dt.datetime.combine(day, dt.time(), tzinfo=dt.timezone.utc).timestamp()
+    sums = {"before": [0, 0], "after": [0, 0]}
+    for b in buckets:  # a bucket belongs to the side its start date falls on
+        side = "before" if b["date"] < cutoff else "after"
+        sums[side][0] += b["recommendations_up"]
+        sums[side][1] += b["recommendations_down"]
+    out = {"appid": appid, "split_date": day.isoformat()}
+    for side, (up, down) in sums.items():
+        out[f"{side}_reviews"] = up + down
+        out[f"{side}_positive_pct"] = round(100 * up / (up + down), 1) if up + down else None
+    out.update({"source": url, "place": "JSON results.rollups, recommendations_up / down by bucket start date; "
+                "histogram counts (all purchase types, all languages), not the purchaser filter"})
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("appids", nargs="+")
-    ap.add_argument("--at", type=dt.date.fromisoformat, help="inclusive date for the dated estimate")
+    mode = ap.add_mutually_exclusive_group()
+    mode.add_argument("--at", type=dt.date.fromisoformat, help="inclusive date for the dated estimate")
+    mode.add_argument("--split", type=dt.date.fromisoformat, help="date that splits the reception trend")
     args = ap.parse_args()
     failed = 0
     for appid in args.appids:
         try:
-            out = at_date(appid, args.at) if args.at else current(appid)
+            out = at_date(appid, args.at) if args.at else split(appid, args.split) if args.split else current(appid)
         except Exception as exc:  # report, continue with the next app, fail at the end
             failed += 1
             out = {"appid": appid, "error": str(exc)}

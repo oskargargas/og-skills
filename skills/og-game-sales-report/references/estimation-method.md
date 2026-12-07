@@ -14,7 +14,10 @@ The method needs a paid game on Steam with a few hundred purchaser reviews. Chec
 | Not on PlayStation or not on Xbox | Clear that platform's row in method A and its tile on Executive summary; adjust the „ok. 2 × Steam” sanity check. Without PlayStation, Xbox cannot come from PS5: replace C25:E25 with Steam × an Xbox/Steam ratio labelled „Założenie analityka” (from comparison games with a known split) and set B35 by hand. |
 | Not on Steam, or console only | Methods A and B do not apply. Report the external estimates, publisher statements and store-rating calibrations (section 7) as a range of independent sources. State that no review-based estimate exists. |
 | Free-to-play | Copies are not meaningful. Report players and revenue signals, and drop the sales tiles and the budget coverage. |
-| Early access | Count reviews and sales from the early-access start and say so. Pick comparison games that also went through early access. |
+| Early access | Count reviews and sales from the early-access start and say so; the store page shows only the 1.0 date, so take the early-access start from SteamDB or the publisher. Use it for `steamcharts.py --launch` and Gry porównawcze column D, and add the 1.0 curve as an extra series in chart 5. Pick comparison games that also went through early access. |
+| Official sales figure for the target game itself | Anchor on it: see section 3, variant A-anchor. The target game never enters the method-B median (that would count its own figure twice). |
+| Only store ratings for consoles | Show consoles as a scenario outside the sum: store ratings × copies per rating from at least 2 comparison pairs on the same store, market and similar date, labelled „Założenie analityka”. Blank B10 and C38 (ratings are not copies), set B35 by hand and call the total „PC” or name the platforms it covers. |
+| Other consoles (PS4, Xbox One, Switch) | Relabel the Xbox row and tile or put them in the cross-check rows; one row per platform family. When the store shows no ratings (eShop), say the platform is unknown, never zero. |
 | Fewer than 3 comparison games with official sales | Show method B but call it indicative (row 33 counts the games). With one game, B35 turns „nie” and the range uses method A alone. |
 | No predecessor, subscription or budget | Blank the predecessor columns in the chart blocks, the Abonament tab's rows, and the budget tiles with rows 17–18 and 46–48. `xlsx_cells.py` blanks cells; deleting a tab, row or tile is the Drive operator's job after the upload. |
 
@@ -29,7 +32,7 @@ The method needs a paid game on Steam with a few hundred purchaser reviews. Chec
 
 ## 2. Review counts
 
-- Use **Steam purchaser** reviews for every multiplier, for the target game and every comparison game. „All” reviews include key activations and differ from purchaser reviews by 5–50% between games, which skews medians. The public sources for the multiplier define it on all reviews (see section 3). Say so in the Szacunek tab next to the multiplier, and keep the definition the same everywhere. `scripts/steam_reviews.py` prints both counts.
+- Use **Steam purchaser** reviews for every multiplier, for the target game and every comparison game. „All” reviews include key activations and differ from purchaser reviews by 5–50% between games, which skews medians. The public sources for the multiplier define it on all reviews (see section 3), so on purchaser reviews the equivalent multiplier is higher by roughly All ÷ purchasers (often 5–20%). Say so in the Szacunek tab next to the multiplier, and keep the definition the same everywhere. `scripts/steam_reviews.py` prints both counts.
 - For a past date, run `scripts/steam_reviews.py --at YYYY-MM-DD APPID`. It takes the review histogram up to the end of that day and rescales it to today's purchaser count, because the histogram total matches neither „All” nor „Steam purchasers”. Use `purchasers_mid`, and write the lower and upper bounds and the ratio into the source column (Gry porównawcze AB).
 - Take comparison games' counts on the date of their sales announcement.
 - Take the target game's count on the date of any external platform estimate (row 11).
@@ -42,8 +45,10 @@ The method needs a paid game on Steam with a few hundred purchaser reviews. Chec
 - Using ×30 for newer releases and ×50 as the high variant is „Założenie analityka”.
 - Then add other PC stores, PS5 and Xbox with section 5.
 
+**A-anchor: official figure plus growth.** When the publisher announced the target game's own sales on a platform, that figure beats any multiplier. Steam (or PC) copies = official figure + (purchaser reviews today − purchaser reviews on the announcement date, from `steam_reviews.py --at`) × multiplier. Use the game's own copies-per-review at the announcement as the base multiplier and the public ×20–×55 band for low and high. Write it in C22:E22, put the official figure and the dated review count in the cross-check rows with their sources, and relabel B22. The announcement is a floor for that platform only.
+
 **B: comparison-game median.**
-- For each median game, divide global copies by its purchaser reviews on the announcement date.
+- For each median game, divide global copies by its purchaser reviews on the announcement date. The target game is never in the median.
 - Target copies = the target's purchaser reviews × the median.
 - Rows 31–32 show the lowest and highest single-game multiplier, and row 33 the number of games. Both read the column H flags, so changing the set updates them.
 - Report this spread. A leave-one-out median hides it.
@@ -106,5 +111,6 @@ The method needs a paid game on Steam with a few hundred purchaser reviews. Chec
 - A target launched in a subscription sells fewer copies per review than median games sold only at full price, so method B can run high. Say so in F30 when the median games were not in a subscription.
 - An executive's earnings-call comment on a whole segment does not name the game. Use it as context only.
 - A journalist's summary is not a quote; attribute it to the outlet.
-- Single Google Trends phrases distort comparisons, because one-word titles catch everything. Use topics, and never abbreviations.
+- Single Google Trends phrases distort comparisons, because one-word titles catch everything. Use topics, and never abbreviations. A topic returns 0 for months without data: leave those cells blank, never plot them as zero.
+- Reception can change years after launch (ports, updates). Check `steam_reviews.py --split DATE` around major events and report the before/after % positive.
 - Metacritic User Scores rest on small samples. Prefer Steam reviews as the main player signal.

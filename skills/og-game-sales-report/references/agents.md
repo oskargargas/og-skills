@@ -10,7 +10,7 @@ Assign roles by capability, not by provider name: whichever agent has web access
 | --- | --- | --- | --- |
 | Orchestrator (this session) | supervisor tier | method, comparison set, workbook build, conclusions, merging reviews, final report | long page-by-page browsing, Drive calls |
 | Research worker ×4 | web access; worker or supervisor tier, medium reasoning | gathers facts per brief, saves raw pages and a JSON/MD result | judges conclusions, edits the workbook |
-| Drive operator | Google Drive/Sheets connector | uploads, writes cells, edits charts, exports PDF | changes permissions, edits beyond the brief |
+| Drive operator | Google Drive/Sheets connector; started by the session that talks to the user | uploads, writes cells, edits charts, exports PDF | changes permissions, edits beyond the brief |
 | Expert reviewer ×2 | expert tier from two model families, high reasoning | independent read-only review | edits files, reviews its own work |
 
 Model ids: when the project has `orchestrate` in `.ai/agentic.config.json` (the `og-orchestrate` format), take worker, supervisor and expert models from it and follow og-orchestrate's harness notes. In T3 Code, call `orchestrator_capabilities` once to see the providers and models that exist. Otherwise use the newest available models (in the reference setup, Codex `gpt-*-sol` for workers and the Drive operator, `claude-fable-*` and `gpt-*-astra` for the experts). If a model or provider is unavailable, say so; do not silently swap families for the review.

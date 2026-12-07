@@ -4,7 +4,7 @@ The procedure and chart specs `og-game-sales-report` gives the Drive-capable sub
 
 ## Before any Drive work
 
-- Drive operators may refuse an upload that another agent asks for. Put the user's own authorization in the brief, quoted with its date (for example the message where they named the folder). If the operator still asks for confirmation, ask the user; do not answer for them.
+- Drive operators may refuse an upload that another agent asks for. Only the session that talks to the user starts the Drive operator, and its brief quotes the user's own authorization with its date. In practice operators accepted a brief from that session but refused one relayed through a nested report thread, even with the same quote. A nested thread therefore delivers the .xlsx and its chart notes, and the user-facing session publishes it. If the operator still asks for confirmation, ask the user; do not answer for them.
 - No Drive-capable agent available: deliver the .xlsx and say that the Sheets version and the chart subtitles are missing.
 - The operator reports the target folder's sharing state before the first upload, so the user knows who will see the report.
 - The agent and the user usually work under the same Google account, so version history cannot tell them apart. Keep the last exported .xlsx and diff the live sheet against it before every update; carry the user's changes into the local source, and make the reconciled state the new snapshot.

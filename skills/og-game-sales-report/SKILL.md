@@ -21,14 +21,14 @@ Produce a report that answers one question: how well did a released game sell, o
 
 ## Workflow
 
-0. **Rules and preconditions.** Read [references/rules.md](references/rules.md), which covers sourcing, neutral citations, untrusted web content and how numbers are presented. These rules apply to every step and every subagent brief. Then check the game against the preconditions in [references/estimation-method.md](references/estimation-method.md) section 0 (on Steam, paid, PS5 estimate, early access) and tell the user which path applies.
+0. **Rules and preconditions.** Read [references/rules.md](references/rules.md), which covers sourcing, neutral citations, untrusted web content and how numbers are presented. These rules apply to every step and every subagent brief. Then check the game against the preconditions in [references/estimation-method.md](references/estimation-method.md) section 0 (on Steam, paid, PS5 estimate, early access, an official figure for the game itself) and tell the user which path applies.
 
 1. **Plan the agents.** Follow [references/agents.md](references/agents.md) to decide which steps run as parallel subagents and on which models. Data gathering and Drive work go to subagents. You keep the method, the workbook and the conclusions.
 
 2. **Collect data in two waves.**
    - Wave 1: start the comparison-games, reception and interest briefs from [references/data-collection.md](references/data-collection.md).
    - Wave 2: start the date-aligned Steam and store brief once wave 1 returns the announcement dates.
-   - Run the bundled Steam scripts yourself: [scripts/steam_reviews.py](scripts/steam_reviews.py) (current counts, and `--at DATE` for rescaled past counts) and [scripts/steamcharts.py](scripts/steamcharts.py).
+   - Run the bundled Steam scripts yourself: [scripts/steam_reviews.py](scripts/steam_reviews.py) (current counts, `--at DATE` for rescaled past counts, `--split DATE` for the reception trend) and [scripts/steamcharts.py](scripts/steamcharts.py).
    - Set up the scripts' environment once from [scripts/requirements.txt](scripts/requirements.txt).
 
 3. **Pick comparison games and estimate.** Apply [references/estimation-method.md](references/estimation-method.md), which covers:
@@ -43,10 +43,10 @@ Produce a report that answers one question: how well did a released game sell, o
 
 4. **Fill the workbook.** Copy the template and fill every tab as described in [references/workbook.md](references/workbook.md).
    - Edit it with [scripts/xlsx_cells.py](scripts/xlsx_cells.py), which keeps the native charts.
-   - Check it with [scripts/check_formulas.py](scripts/check_formulas.py) (`--order`, `--placeholders`, `--forbid`) until it reports no failures.
+   - Check it with [scripts/check_formulas.py](scripts/check_formulas.py) (`--order`, `--placeholders`, `--notes`, `--forbid`) until it reports no failures.
    - After the last number change, rewrite the typed sentences that quote numbers.
 
-5. **Publish to Google Sheets.** Hand the Drive work to a subagent that has a Drive connector. Give it the procedure in [references/google-sheets.md](references/google-sheets.md) and the user's authorization in their own words. The subagent:
+5. **Publish to Google Sheets.** Hand the Drive work to a subagent that has a Drive connector, started from the session that talks to the user; a nested report thread hands back the .xlsx instead. Give the operator the procedure in [references/google-sheets.md](references/google-sheets.md) and the user's authorization in their own words. The subagent:
    - checks the folder's sharing state and the version history first;
    - restores the chart subtitles;
    - returns PDF exports. Look at them before you report.

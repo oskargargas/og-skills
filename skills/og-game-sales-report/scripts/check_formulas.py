@@ -12,6 +12,8 @@ Checks, each failing the run (exit 1):
   (case-insensitive), e.g. names from the previous report or terms the user put off-limits;
 - --placeholders: no cell text or chart text still contains a bracketed template placeholder such as
   "[Gra]", "[link]" or "[…]".
+- --notes: no cell contains working notes meant for agents (TODO, FIXME, brief, subagent, "operator Drive",
+  "agent "); check each hit, a quoted source can use the words legitimately.
 --show prints the evaluated value of the given cells. SPARKLINE cells are skipped: only Google Sheets
 evaluates them.
 
@@ -93,6 +95,7 @@ def main():
     ap.add_argument("--order", nargs=3, metavar=("LOW", "MID", "HIGH"))
     ap.add_argument("--forbid", nargs="+", default=[])
     ap.add_argument("--placeholders", action="store_true")
+    ap.add_argument("--notes", action="store_true")
     ap.add_argument("--show", nargs="+", default=[])
     args = ap.parse_args()
 
@@ -105,6 +108,7 @@ def main():
         xl = ExcelCompiler(filename=clean, plugins=["check_formulas"])
         failures = total = errors = 0
         forbid = [t.lower() for t in args.forbid]
+        notes = ["todo", "fixme", "brief", "subagent", "operator drive", "agent "] if args.notes else []
         cell_hits = set()
         for ws in wb:
             for row in ws.iter_rows():
@@ -117,6 +121,10 @@ def main():
                                 cell_hits.add(t)
                                 failures += 1
                                 print(f"FORBIDDEN {ws.title}!{c.coordinate} '{t}': {v[:90]}")
+                        for t in notes:
+                            if t in low and not v.startswith("="):
+                                failures += 1
+                                print(f"NOTE {ws.title}!{c.coordinate} '{t.strip()}': {v[:90]}")
                         if args.placeholders and not v.startswith("=") and PLACEHOLDER.search(v):
                             failures += 1
                             print(f"PLACEHOLDER {ws.title}!{c.coordinate}: {v[:90]}")
