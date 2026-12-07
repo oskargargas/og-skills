@@ -6,7 +6,7 @@ How `og-game-sales-report` fills [../assets/sales-report-template.xlsx](../asset
 
 | Tab | Holds |
 | --- | --- |
-| Executive summary | dashboard: verdict, 8 KPI tiles, platform split, 5 question-answer pairs, chart, method footer |
+| Executive summary | fixed-layout dashboard (see „Executive summary: one layout for every report”) |
 | Wnioski | scorecard: the 2–3 sentence answer, 8 area cards with status (mocna strona / neutralnie / słabo), data limitations, confidence |
 | Diagramy | one data block per native chart; each block: title row, „Ustawienia:” row with the chart spec, header, data, source column |
 | Szacunek | assumptions with sources, methods A/B/C, „Synteza” range, revenue and budget coverage, cross-checks |
@@ -28,8 +28,28 @@ Edit the .xlsx with [../scripts/xlsx_cells.py](../scripts/xlsx_cells.py), not wi
 - Szacunek: default assumptions (×20/×30/×50, Steam share 90%, PS5:Xbox, 55% and 65%) stay unless evidence says otherwise; B35 decides whether method B enters the range; inputs for the target game are blank. Rows 52–63 are the cross-check sources: replace the bracketed names, links and comments.
 - Ocena: clear sections the game does not need rather than leaving „Do uzupełnienia” rows; add rows for any new parameter.
 - Dates as real dates formatted `yyyy.mm` (never decimal years). Big-number tiles use number formats such as `0.0" mln kopii"`, `0.00"×"`, so values stay numeric.
-- After every rebuild run `check_formulas.py report.xlsx --order "'Szacunek'!D38" "'Szacunek'!D39" "'Szacunek'!D40" --placeholders --notes --forbid <previous game's names> <off-limits terms>`; `--notes` catches working notes such as „operator Drive usuwa…” left in cells. It re-evaluates every formula without cached values, checks lower ≤ central ≤ upper, and finds leftover placeholders and names in cells, tab names, chart titles, alt text and leftover shared strings. The terms are the previous game's names plus any names the user put off-limits; the skill ships no list of them. A bracket inside a quoted source (for example „[redacted]”) is not a placeholder; check each hit. SPARKLINE cells are Google-only and skipped. The blank template evaluates with zero errors; a filled report must too.
+- After every rebuild run `check_formulas.py report.xlsx --order "'Szacunek'!D38" "'Szacunek'!D39" "'Szacunek'!D40" --placeholders --notes --layout assets/sales-report-template.xlsx --forbid <previous game's names> <off-limits terms>`; `--notes` catches working notes such as „operator Drive usuwa…” left in cells. It re-evaluates every formula without cached values, checks lower ≤ central ≤ upper, and finds leftover placeholders and names in cells, tab names, chart titles, alt text and leftover shared strings. The terms are the previous game's names plus any names the user put off-limits; the skill ships no list of them. A bracket inside a quoted source (for example „[redacted]”) is not a placeholder; check each hit. SPARKLINE cells are Google-only and skipped. The blank template evaluates with zero errors; a filled report must too.
 - Fallback paths (no PS5 estimate, no Steam, free-to-play…) are in [estimation-method.md](estimation-method.md) section 0: remove the tiles and rows a path cannot fill.
+
+## Executive summary: one layout for every report
+
+People compare several reports side by side, so every Executive summary has the same tiles in the same cells, with the same labels, units and formulas. Only the values, the context sentences and the source lines change. `check_formulas.py --layout assets/sales-report-template.xlsx` fails when a fixed element differs.
+
+| Place | Fixed content |
+| --- | --- |
+| B1 / I1 | „[Gra] – ocena sprzedaży” / game description: genre or genre mix, setting (fantasy, sci-fi, historical, contemporary…), what the game is about in one sentence, mode and perspective |
+| B2 | studio / publisher · release dates and platforms · subscriptions · data date |
+| B4 | verdict in 1–2 sentences: sales and range, net revenue against budget, the main benchmark |
+| Row 7 (result) | SPRZEDAŻ – WSZYSTKIE PLATFORMY (always thousands of copies) · WPŁYW NETTO DLA WYDAWCY (mln USD) · BUDŻET (PRODUKCJA + MARKETING) (mln USD, official or estimate) · ZWROT BUDŻETU (× budget, plus „zysk / strata ok. X mln USD”) |
+| Row 13 (reception and engagement) | SZCZYT GRACZY NA STEAMIE (+ mini chart) · ZAINTERESOWANIE – GOOGLE TRENDS (+ mini chart) · KRYTYCY – METASCORE PC · GRACZE – % POZYTYWNYCH NA STEAMIE |
+| Row 20–26 (platforms) | STEAM · INNE KANAŁY PC · PLAYSTATION · XBOX: copies from the central value, „X% sprzedaży · netto ok. Y mln USD”, bar, method-A range and notes |
+| Rows 28–38 | the five questions in this order: Ile gra sprzedała i ile zarobiła? · Jak ją przyjęto? · Jak zadziałały model wydania i dystrybucja? · Co mówią wydawca i studio? · Możliwe przyczyny (hipotezy); chart „Sprzedaż na tle gier porównawczych” at J29 |
+| Rows 40–41 | methods footer, pointer to the detail tabs |
+
+- Never relabel, move, merge or repurpose a tile. When a value does not exist, the tile keeps its label and shows „brak danych” / „nie wydano” with the reason in its context line; the formulas already do this.
+- Other signals (wishlists, followers, subscription players, official sales announcements) go into context lines, the answers or the Wnioski tab, not into new tiles.
+- The budget tile reads Szacunek row 72: the official or reported budget (row 17) wins; otherwise the estimate from rows 67–70 (team × years × cost per person-year × (1 + marketing)), labelled „Założenie analityka”. Without either, the tile says „brak danych” and the verdict says so.
+- Net revenue on the dashboard is Szacunek row 74 (average-price variant when it exists); the other variant goes into the tile's context line.
 
 ## Dashboard rules
 

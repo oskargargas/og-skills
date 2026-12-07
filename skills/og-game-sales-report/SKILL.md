@@ -46,14 +46,18 @@ Produce a report that answers one question: how well did a released game sell, o
    - Check it with [scripts/check_formulas.py](scripts/check_formulas.py) (`--order`, `--placeholders`, `--notes`, `--forbid`) until it reports no failures.
    - After the last number change, rewrite the typed sentences that quote numbers.
 
-5. **Publish to Google Sheets.** Hand the Drive work to a subagent that has a Drive connector, started from the session that talks to the user; a nested report thread hands back the .xlsx instead. Give the operator the procedure in [references/google-sheets.md](references/google-sheets.md) and the user's authorization in their own words. The subagent:
+   - Fill the Executive summary only inside its fixed layout (workbook.md, „Executive summary: one layout for every report”): game description next to the title, copies with net revenue, budget (official or estimate) and its return, platform tiles with net revenue.
+
+5. **Verify the layout.** Run `check_formulas.py --layout assets/sales-report-template.xlsx` and fix every difference; after publishing, compare the dashboard export with the example's export: same tiles, same order, same units. A report that differs is not finished.
+
+6. **Publish to Google Sheets.** Hand the Drive work to a subagent that has a Drive connector, started from the session that talks to the user; a nested report thread hands back the .xlsx instead. Give the operator the procedure in [references/google-sheets.md](references/google-sheets.md) and the user's authorization in their own words. The subagent:
    - checks the folder's sharing state and the version history first;
    - restores the chart subtitles;
    - returns PDF exports. Look at them before you report.
 
-6. **Expert review.** Run two independent read-only reviews with the brief and merge procedure in [references/review.md](references/review.md). The reviewers are two expert-tier models from different families, and neither may be the report's author. Verify any new fact a reviewer brings, apply the agreed fixes, re-check and re-publish.
+7. **Expert review.** Run two independent read-only reviews with the brief and merge procedure in [references/review.md](references/review.md). The reviewers are two expert-tier models from different families, and neither may be the report's author. Verify any new fact a reviewer brings, apply the agreed fixes, re-check and re-publish.
 
-7. **Report.** Give the user:
+8. **Report.** Give the user:
    - the workbook link;
    - the headline: central value and range, against the main benchmark;
    - what the reviewers changed, with each reviewer's actual model;

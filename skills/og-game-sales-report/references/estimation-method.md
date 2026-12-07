@@ -95,7 +95,8 @@ The method needs a paid game on Steam with a few hundred purchaser reviews. Chec
   - „Założenie analityka”: the share left after regional pricing, discounts, refunds, fraud and the platform's 30% cut. The platform handles VAT.
 - **Average price variant**: average gross price per copy = a data service's gross revenue ÷ its units from the same model (B15 = C53/C52), and net = gross × 65% (B19). Check that net revenue does not exceed the model's own gross revenue scaled to all platforms; for old, heavily discounted games the list-price variant often does, so present it as an upper scenario only.
   - The average price already contains discounts and regional pricing. Only the platform cut and refunds remain, so applying 55% would deduct discounts twice. Use about 60% when the service's gross includes VAT („Założenie analityka”).
-- **Budget coverage**: call net ÷ budget „pokrycie założonego budżetu”, never ROI.
+- **Budget**: the official or reported budget goes into row 17 with its source. Without one, estimate it in rows 67–70: average team size (studio statements, LinkedIn headcount, credits), production years up to 1.0 (early access included), fully loaded cost per person-year for the studio's country, and marketing as a share of production; every input is „Założenie analityka” with its basis, and the dashboard says „szacunek”. Prefer a range in the context line (for example ±30%).
+- **Budget coverage**: call net ÷ budget „pokrycie założonego budżetu” or „zwrot budżetu”, never ROI; row 76 gives profit or loss in USD.
   - Give the range from the average-price variant to the list-price variant.
   - Show a scenario from any unverified claim (row 47).
   - Break-even copies = budget ÷ (price × net share), for both variants.

@@ -24,7 +24,7 @@ Assess:
 2. Method: multiplier, comparison set (genre fit, date alignment, outliers), platform ratios, revenue, budget coverage; logic errors, double counting, inconsistent assumptions.
 3. Data and sources: spot-check 8–10 headline numbers against their links; missing sources, weak sources, numbers that differ between tabs.
 4. Conclusions: do they follow from the data; too strong or too weak; what is missing.
-5. Presentation: do the dashboards communicate the result honestly; are charts correct and not misleading? Do typed sentences match the formula cells?
+5. Presentation: do the dashboards communicate the result honestly; are charts correct and not misleading? Do typed sentences match the formula cells? Does the Executive summary keep the template's fixed layout (check_formulas.py --layout), so it can be compared with other reports?
 6. Neutral citations: search every cell and chart title for references the rules ban.
 Write the review to <scratch>/review/<reviewer>.md.
 Output: findings sorted by severity (critical / important / minor), each with place (tab and cell or chart), problem, evidence (numbers, quote, link), concrete fix. End with a 3–5 sentence overall assessment and the 3 fixes that matter most. Write in <user's language>.

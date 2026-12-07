@@ -10,6 +10,7 @@ Usage:
   xlsx_cells.py charts BOOK.xlsx                     list charts: file, sheet, anchor, titles, axis limits, ranges
   xlsx_cells.py chart-set BOOK.xlsx CHARTS.json [-o OUT]   change chart titles and axis limits
   xlsx_cells.py rename BOOK.xlsx OLD NEW [-o OUT]    rename a tab (refused while formulas or charts name it)
+  xlsx_cells.py merge BOOK.xlsx SHEET [--unmerge RANGE ...] [--merge RANGE ...] [-o OUT]
 
 EDITS.json: {"Sheet name": {"A1": value, ...}, ...}; value is a number, true/false, a string
 (a string starting with "=" is a formula), null (clear the value, keep the cell style), or
@@ -451,6 +452,8 @@ def main():
     s = sub.add_parser("set"); s.add_argument("book"); s.add_argument("edits"); s.add_argument("-o", "--out")
     c = sub.add_parser("charts"); c.add_argument("book")
     rn = sub.add_parser("rename"); rn.add_argument("book"); rn.add_argument("old"); rn.add_argument("new"); rn.add_argument("-o", "--out")
+    mg = sub.add_parser("merge"); mg.add_argument("book"); mg.add_argument("sheet")
+    mg.add_argument("--unmerge", nargs="+", default=[]); mg.add_argument("--merge", nargs="+", default=[]); mg.add_argument("-o", "--out")
     cs = sub.add_parser("chart-set"); cs.add_argument("book"); cs.add_argument("spec"); cs.add_argument("-o", "--out")
     args = ap.parse_args()
     book = Book(args.book)
@@ -494,6 +497,24 @@ def main():
                 s_.set("name", args.new)
         book.save(args.out or args.book)
         print(f"renamed {args.old!r} -> {args.new!r}")
+    elif args.cmd == "merge":
+        root = book.tree(book.sheets[args.sheet])
+        mc = root.find("m:mergeCells", NS)
+        if mc is None:
+            mc = etree.Element(M + "mergeCells")
+            root.find("m:sheetData", NS).addnext(mc)
+        have = {m.get("ref"): m for m in mc.findall("m:mergeCell", NS)}
+        for ref in args.unmerge:
+            if ref not in have:
+                sys.exit(f"{args.sheet} has no merged range {ref}")
+            mc.remove(have.pop(ref))
+        for ref in args.merge:
+            if ref in have:
+                continue
+            etree.SubElement(mc, M + "mergeCell", ref=ref)
+        mc.set("count", str(len(mc)))
+        book.save(args.out or args.book)
+        print(f"merged {len(args.merge)}, unmerged {len(args.unmerge)} -> {args.out or args.book}")
     elif args.cmd == "chart-set":
         spec = json.loads(Path(args.spec).read_text(encoding="utf-8"))
         for chart, cs_ in spec.items():

@@ -14,6 +14,9 @@ Checks, each failing the run (exit 1):
   "[Gra]", "[link]" or "[…]".
 - --notes: no cell contains working notes meant for agents (TODO, FIXME, brief, subagent, "operator Drive",
   "agent "); check each hit, a quoted source can use the words legitimately.
+- --layout TEMPLATE.xlsx: the Executive summary keeps the template's fixed layout – tile labels, question
+  headings, headline formulas, number formats, merged ranges and chart anchors – and the Szacunek
+  budget block (rows 66–77) keeps its labels and formulas. Reports stay comparable side by side.
 --show prints the evaluated value of the given cells. SPARKLINE cells are skipped: only Google Sheets
 evaluates them.
 
@@ -85,6 +88,53 @@ def scan_parts(path, forbid, placeholders, cell_hits):
     return failures
 
 
+ES = "Executive summary"
+FIXED_ES = ["B7", "F7", "J7", "N7", "B8", "F8", "J8", "N8", "J10", "N10", "B13", "F13", "J13", "N13",
+            "B20", "B21", "F21", "J21", "N21", "B22", "F22", "J22", "N22", "B23", "F23", "J23", "N23",
+            "B24", "F24", "J24", "N24", "B28", "J28", "B29", "B31", "B33", "B35", "B37"]
+FORMATS_ES = ["B8", "F8", "J8", "N8", "N10", "J14", "N14"]
+FIXED_SZ = [f"{c}{r}" for r in range(66, 78) for c in "A"] + [f"B{r}" for r in range(71, 78)]
+
+
+def chart_anchors(path):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("xlsx_cells", os.path.join(os.path.dirname(os.path.abspath(__file__)), "xlsx_cells.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return sorted((c["sheet"], c["anchor"]) for c in mod.Book(path).charts() if c["sheet"] == ES)
+
+
+def check_layout(report_wb, report_path, template_path):
+    """Compare the report's fixed dashboard layout with the template; return the number of differences."""
+    tpl = openpyxl.load_workbook(template_path)
+    bad = 0
+    for sheet, cells in ((ES, FIXED_ES), ("Szacunek", FIXED_SZ)):
+        if sheet not in report_wb.sheetnames:
+            print(f"LAYOUT missing tab {sheet}")
+            bad += 1
+            continue
+        for ref in cells:
+            want, got = tpl[sheet][ref].value, report_wb[sheet][ref].value
+            if want != got:
+                bad += 1
+                print(f"LAYOUT {sheet}!{ref}: expected {str(want)[:70]!r}, found {str(got)[:70]!r}")
+    for ref in FORMATS_ES:
+        want, got = tpl[ES][ref].number_format, report_wb[ES][ref].number_format
+        if want != got:
+            bad += 1
+            print(f"LAYOUT format {ES}!{ref}: expected {want!r}, found {got!r}")
+    want = sorted(str(r) for r in tpl[ES].merged_cells.ranges)
+    got = sorted(str(r) for r in report_wb[ES].merged_cells.ranges)
+    if want != got:
+        bad += 1
+        print(f"LAYOUT merged ranges differ: missing {sorted(set(want) - set(got))[:8]}, extra {sorted(set(got) - set(want))[:8]}")
+    if chart_anchors(template_path) != chart_anchors(report_path):
+        bad += 1
+        print(f"LAYOUT dashboard charts differ: expected {chart_anchors(template_path)}, found {chart_anchors(report_path)}")
+    print(f"layout differences {bad}")
+    return bad
+
+
 def is_error(res):
     return res is None or (isinstance(res, str) and (res.startswith("#") or res.startswith("EXC")))
 
@@ -96,6 +146,7 @@ def main():
     ap.add_argument("--forbid", nargs="+", default=[])
     ap.add_argument("--placeholders", action="store_true")
     ap.add_argument("--notes", action="store_true")
+    ap.add_argument("--layout", metavar="TEMPLATE")
     ap.add_argument("--show", nargs="+", default=[])
     args = ap.parse_args()
 
@@ -152,6 +203,8 @@ def main():
             ok = all(isinstance(x, (int, float)) for x in vals) and vals[0] <= vals[1] <= vals[2]
             print(f"order {'OK' if ok else 'FAIL'}: " + " <= ".join(f"{r}={x}" for r, x in zip(args.order, vals)))
             failures += 0 if ok else 1
+        if args.layout:
+            failures += check_layout(wb, args.path, args.layout)
         for ref in args.show:
             print(ref, xl.evaluate(ref))
     finally:
