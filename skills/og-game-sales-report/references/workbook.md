@@ -12,7 +12,7 @@ How `og-game-sales-report` fills [../assets/sales-report-template.xlsx](../asset
 | Szacunek | assumptions with sources, methods A/B/C, „Synteza” range, revenue and budget coverage, cross-checks |
 | Ocena | every collected parameter: category, parameter, tool, platform, value, unit, read date, link, place on page, comment; sections 1–9 incl. controversies |
 | Gry porównawcze | one row per comparison game (columns A–AH), multipliers and medians as formulas |
-| Abonament | subscription context (owner, deals, cannibalisation); without a subscription rename it „Właściciel” and keep the owner and publishing-model section, or blank it |
+| Abonament | subscription context (owner, deals, cannibalisation); for a game added to a subscription after launch, list the periods per platform and that subscribers still buy; without a subscription rename it „Właściciel” and keep the owner and publishing-model section, or blank it |
 | Narzędzia | A: core tools with the concrete result each gave; B: additional tools actually used (delete the template's suggestions you did not use; keep the counter in row 38 outside its own range when adding rows); counters |
 
 ## Filling the template
@@ -21,6 +21,7 @@ Edit the .xlsx with [../scripts/xlsx_cells.py](../scripts/xlsx_cells.py), not wi
 
 - `xlsx_cells.py dump BOOK.xlsx [TAB]` lists cells; `set BOOK.xlsx edits.json` writes values and formulas while keeping styles and charts; `charts` lists each chart's tab, anchor, title, axis limits and ranges; `chart-set` changes titles and axis limits; `rename` renames a tab when nothing references it.
 - Keep the edits in JSON files in the scratch folder, so a rebuild is one command and a reviewer can read what changed.
+- Source notes describe the data, not the tool: write „histogram Steam do DD.MM.RRRR przeskalowany do zakupów Steam: dolna–górna, środek, przelicznik”, never a script name.
 - Placeholders: `[Gra]`, `[Poprzednia część]`, `[Gra porównawcza]`, `[Studio]`, `[…]`. Replace all of them; search the workbook for `[` before publishing.
 - Blue cells are inputs, green are formulas, red are unverified. Never overwrite a formula with a typed number; change the input it reads.
 - Gry porównawcze: rows 5–8 hold the studio's games and the predecessor, rows 9–23 the comparison games; Diagramy charts 1–2 read rows 5–12. Set column H/I flags („tak”) instead of editing formulas: the median, the single-game spread (Szacunek rows 31–33) and the count follow the flags. If you move a game to another row, update the Diagramy formulas that name it. Keep column D a real date with format `yyyy.mm`.
@@ -33,7 +34,7 @@ Edit the .xlsx with [../scripts/xlsx_cells.py](../scripts/xlsx_cells.py), not wi
 ## Dashboard rules
 
 - Answer first: the verdict sentence on top, then tiles, then detail. Questions as section headings.
-- Each tile: label, one big number, context line, comparison line (red when worse than the benchmark), source line. 4–8 tiles per screen.
+- Each tile: label, one big number, context line, comparison line (red when worse than the benchmark), source line. 4–8 tiles per screen. Keep the context line under ~200 characters and the comparison line under ~110: longer text is clipped in the PDF export, and the tiles in rows 13–17 also hold the mini charts.
 - Platform tiles show rounded copies, share %, a bar (SPARKLINE with two values: platform and remainder) and the low–high range (for consoles: the published external estimate to the scaled one).
 - Mini line charts with comparison lines (the game in gold, predecessor purple, comparison game grey) are native charts placed over a tall row, because SPARKLINE draws one series only.
 - Wnioski cards: status chip, big number, unit line, 2–3 sentence evidence, basis (tab and section). The template colours the chips by their text with conditional formatting (mocna strona – blue, neutralnie – grey, słabo – red); keep the exact status words, and check after the upload that the colours follow them.

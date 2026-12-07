@@ -135,6 +135,12 @@ def main():
                         res = xl.evaluate(f"'{ws.title}'!{c.coordinate}")
                     except Exception as exc:
                         res = f"EXC {str(exc)[-160:]}"
+                    if isinstance(res, str) and not is_error(res):
+                        low_res = res.lower()
+                        for t in forbid:
+                            if t in low_res:
+                                failures += 1
+                                print(f"FORBIDDEN {ws.title}!{c.coordinate} (formula result) '{t}': {res[:90]}")
                     if is_error(res):
                         errors += 1
                         print(f"ERROR {ws.title}!{c.coordinate} {v[:70]} -> {str(res)[:160]}")

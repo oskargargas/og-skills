@@ -15,7 +15,7 @@ The method needs a paid game on Steam with a few hundred purchaser reviews. Chec
 | Not on PlayStation or not on Xbox | Clear that platform's row in method A and its tile on Executive summary; adjust the „ok. 2 × Steam” sanity check. Without PlayStation, Xbox cannot come from PS5: replace C25:E25 with Steam × an Xbox/Steam ratio labelled „Założenie analityka” (from comparison games with a known split) and set B35 by hand. |
 | Not on Steam, or console only | Methods A and B do not apply. Report the external estimates, publisher statements and store-rating calibrations (section 7) as a range of independent sources. State that no review-based estimate exists. |
 | Free-to-play | Copies are not meaningful. Report players and revenue signals, and drop the sales tiles and the budget coverage. |
-| Early access | Count reviews and sales from the early-access start and say so; the store page shows only the 1.0 date, so take the early-access start from SteamDB or the publisher. Use it for `steamcharts.py --launch` and Gry porównawcze column D, and add the 1.0 curve as an extra series in chart 5. Pick comparison games that also went through early access. |
+| Early access | Align every game in chart 5 to the same milestone (early-access start or 1.0); column D can hold the second curve. Count reviews and sales from the early-access start and say so; the store page shows only the 1.0 date, so take the early-access start from SteamDB or the publisher. Use it for `steamcharts.py --launch` and Gry porównawcze column D, and add the 1.0 curve as an extra series in chart 5. Pick comparison games that also went through early access. |
 | Launched less than ~6 months ago | Report a status to date, not a long-run result, and say so in the verdict. Compare with the predecessor and comparison games at the same age (reviews and players N weeks after launch, from `steam_reviews.py --at`), not with their lifetime totals; for an early-access game give both alignments, from the early-access start and from 1.0. Multipliers fitted on long-run totals are uncertain this early („Założenie analityka”), so widen the range: set D40 to the largest of method A high, method B, the highest single-game multiplier (D32) and the highest independent model ÷ Steam's share, and say so in F40. Check for events that inflate reviews in the first weeks (Steam Awards nominations in late November, sales, giveaways). |
 | Official sales figure for the target game itself | Anchor on it: see section 3, variant A-anchor. The target game never enters the method-B median (that would count its own figure twice). |
 | Only store ratings for consoles | Show consoles as a scenario outside the sum: store ratings × copies per rating from at least 2 comparison pairs on the same store, market and similar date, labelled „Założenie analityka”. Blank B10 and C38 (ratings are not copies), set B35 by hand and call the total „PC” or name the platforms it covers. |
@@ -62,6 +62,7 @@ The method needs a paid game on Steam with a few hundred purchaser reviews. Chec
 
 ## 4. Synthesis: one range for the whole report
 
+- Method B must have the same platform scope as method A before they are averaged. Record each median game's sales scope (Steam / PC / all platforms) in Gry porównawcze. When the median games report Steam-only sales, set E30 to „Steam”; C35 then converts B to all platforms with method A's ratio (D30 × D26 ÷ D22).
 - B35 decides whether method B enters the range. It turns „nie” when B rests on one game or when method A has no console figures; overwrite it when the platform coverage differs. C35 carries B only when B35 = „tak”.
 - Lower bound (D38) = the smallest of three values:
   - the sum of external estimates (C38: Steam units from a data service + the external PS5 estimate on its own date). It covers only those two platforms and an older PS5 date, which F38 must say;
@@ -83,7 +84,8 @@ The method needs a paid game on Steam with a few hundred purchaser reviews. Chec
   - The scaling assumes PS5 sales grow like Steam reviews („Założenie analityka”).
   - Check the result against the PS Store rating calibration (row 58).
 - **Xbox** = PS5 ÷ r, with r ≈ 2–3 (B13). „Założenie analityka” for multi-platform releases; a subscription day-one release pushes Xbox purchases lower. Check against the Xbox Store rating calibration, and keep the assumption if the calibration range is too wide.
-- **Cross-buy programs** (one purchase valid on console and PC): count the licence once and say where.
+- **Cross-buy programs** (one purchase valid on console and PC): count the licence once and say where. With Xbox Play Anywhere, count Microsoft Store PC purchases in the Xbox row, not in „other PC channels”.
+- Platform tiles and the pie chart show the central value split by method A's platform shares, so they add up to the headline; their low–high lines quote method A's own range.
 - **Sanity check**: a multi-platform total of roughly 2 × Steam („Założenie analityka”) fits console-heavy releases; PC-heavy games and long early-access runs sit much closer to 1.2–1.5 × Steam. Tie the check to a known or assumed console share and report the actual ratio in F26.
 - On dashboards, show platform figures rounded, each with its low–high range.
 
@@ -91,7 +93,7 @@ The method needs a paid game on Steam with a few hundred purchaser reviews. Chec
 
 - **List price variant**: gross = central copies × list price, and net = gross × 55% (B16).
   - „Założenie analityka”: the share left after regional pricing, discounts, refunds, fraud and the platform's 30% cut. The platform handles VAT.
-- **Average price variant**: average gross price per copy = a data service's gross revenue ÷ its units (B15 = C53/C52), and net = gross × 65% (B19).
+- **Average price variant**: average gross price per copy = a data service's gross revenue ÷ its units from the same model (B15 = C53/C52), and net = gross × 65% (B19). Check that net revenue does not exceed the model's own gross revenue scaled to all platforms; for old, heavily discounted games the list-price variant often does, so present it as an upper scenario only.
   - The average price already contains discounts and regional pricing. Only the platform cut and refunds remain, so applying 55% would deduct discounts twice. Use about 60% when the service's gross includes VAT („Założenie analityka”).
 - **Budget coverage**: call net ÷ budget „pokrycie założonego budżetu”, never ROI.
   - Give the range from the average-price variant to the list-price variant.
@@ -113,6 +115,7 @@ The method needs a paid game on Steam with a few hundred purchaser reviews. Chec
 - Scaling PS5 with the Boxleiter multiplier inflated the upper bound by ~20%. PS5 follows its own estimate (section 5).
 - A "1 million sold in 2 days" milestone is not comparable to a two-year total. Leave it out of medians and charts, or label the horizon.
 - A predecessor's sold-in figure is not copies sold to players; say "sold-in".
+- Crowdfunding backers often got the PC game as a reward: they own keys without buying on Steam. Count backers and the reward tiers, and lower B9 accordingly.
 - A target launched in a subscription sells fewer copies per review than median games sold only at full price, so method B can run high. Say so in F30 when the median games were not in a subscription.
 - An executive's earnings-call comment on a whole segment does not name the game. Use it as context only.
 - A journalist's summary is not a quote; attribute it to the outlet.

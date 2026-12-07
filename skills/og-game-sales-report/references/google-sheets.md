@@ -29,7 +29,8 @@ The procedure and chart specs `og-game-sales-report` gives the Drive-capable sub
 - Per-point colours (groups, mixed bar meanings) go in `styleOverrides` by point index; legends are then useless — describe colours in the subtitle.
 - Lines break at blank cells only with interpolation off.
 - Data labels from a text column: custom label data on the point series only.
-- Mini charts on dashboards: no title, no legend, minimal axes, light background, sized to the tile.
+- Mini charts on dashboards: no title, no legend, minimal axes (dates as „yyyy”), light background, sized to the tile without covering its text.
+- Chart ranges include the header row, so series keep their names; hide helper columns that feed a chart.
 - SPARKLINE takes one series; for two-part bars pass `{value, remainder}`. After an import the template's sparklines sit inside IFERROR, which hides a broken formula as an empty cell: look at the four platform bars and re-enter them if they are empty (array separators differ by locale).
 - Number formats survive import; check `yyyy.mm` dates and suffix formats after every replacement.
 - XLSX files (the bundled template included) carry the charts but not their subtitles or custom point labels; after an upload, restore them from each block's „Ustawienia:” row.
