@@ -28,7 +28,7 @@ Produce a report that answers one question: how well did a released game sell, o
 2. **Collect data in two waves.**
    - Wave 1: start the comparison-games, reception and interest briefs from [references/data-collection.md](references/data-collection.md).
    - Wave 2: start the date-aligned Steam and store brief once wave 1 returns the announcement dates.
-   - Run the bundled Steam scripts yourself: [scripts/steam_reviews.py](scripts/steam_reviews.py) (current counts, `--at DATE` for rescaled past counts, `--split DATE` for the reception trend) and [scripts/steamcharts.py](scripts/steamcharts.py).
+   - Run the bundled Steam scripts yourself: [scripts/steam_reviews.py](scripts/steam_reviews.py) (current counts, `--at DATE` for rescaled past counts, `--split DATE` for the reception trend; the bucket containing the date is reported separately) and [scripts/steamcharts.py](scripts/steamcharts.py).
    - Set up the scripts' environment once from [scripts/requirements.txt](scripts/requirements.txt).
 
 3. **Pick comparison games and estimate.** Apply [references/estimation-method.md](references/estimation-method.md), which covers:

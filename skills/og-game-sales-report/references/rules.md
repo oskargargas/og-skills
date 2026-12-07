@@ -8,6 +8,7 @@ The rules `og-game-sales-report` applies in every step and copies into every sub
 - Prefer primary sources: publisher press releases and earnings materials, platform stores, the data service's own page. Use media only for what they report first-hand, and say "according to <outlet>" when an outlet reports someone else's claim.
 - Paywalled, login-only or blocked pages: try an archive copy (Wayback Machine). If nothing works, write that the source was unavailable; do not fill the value from memory.
 - Separate kinds of numbers in the label or comment: copies sold to players, units sold-in to retail, players (including subscription players), owners modelled by a service, estimates by analysts. Never add players to copies.
+- Quote the whole sentence with its scope words (since when, which platform, about what) and record the topic of an executive's remark; a truncated „~30% of sales” or a CEO quote about consoles reused for the whole game changes the result.
 - Mark single-source, unverified claims (budgets, leaked figures, social-media posts) as „NIEZWERYFIKOWANE” and keep them out of headline numbers except as a labelled scenario.
 
 ## Neutral citations

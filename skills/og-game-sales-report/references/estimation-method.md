@@ -48,9 +48,12 @@ The method needs a paid game on Steam with a few hundred purchaser reviews. Chec
 - Then add other PC stores, PS5 and Xbox with section 5.
 
 **A-anchor: official figure plus growth.** When the publisher announced the target game's own sales on a platform, that figure beats any multiplier. Steam (or PC) copies = official figure + (purchaser reviews today − purchaser reviews on the announcement date, from `steam_reviews.py --at`) × multiplier. Use the game's own copies-per-review at the announcement as the base multiplier and the public ×20–×55 band for low and high. Write it in C22:E22, put the official figure and the dated review count in the cross-check rows with their sources, and relabel B22. The announcement is a floor for that platform only.
+  - **All-platform official figure.** Split it before growing it: remove early-access sales (PC only, from the early-access review share; „Założenie analityka” when no figure exists), split the rest by the console share the publisher gave for that period (quote its scope), then grow each platform with its own signal (Steam reviews for PC, the console share for consoles).
+  - With an official figure, C38 holds the latest official floor instead of the sum of external estimates; „X+” is the floor, and the next round number may serve as an upper variant labelled „Założenie analityka”.
+  - An undated official figure (case-study pages, press kits) gets a date from counters printed next to it (reviews, wishlists, followers) matched against the review histogram; say how it was dated.
 
 **B: comparison-game median.**
-- For each median game, divide global copies by its purchaser reviews on the announcement date. The target game is never in the median. A predecessor calibrates either method A (as the base multiplier) or method B (as a median game), never both; otherwise the two methods repeat one data point and the report must say they are not independent.
+- For each median game, divide global copies by its purchaser reviews on the announcement date. The target game is never in the median. All-platform copies per Steam review run high for a PC-heavy target and low for a console-heavy one: prefer median games with a similar PC share, or compare Steam-only copies per review, and set B35 to „nie” when the platform mix differs widely. A predecessor calibrates either method A (as the base multiplier) or method B (as a median game), never both; otherwise the two methods repeat one data point and the report must say they are not independent.
 - Target copies = the target's purchaser reviews × the median.
 - Rows 31–32 show the lowest and highest single-game multiplier, and row 33 the number of games. Both read the column H flags, so changing the set updates them.
 - Report this spread. A leave-one-out median hides it.
@@ -81,7 +84,7 @@ The method needs a paid game on Steam with a few hundred purchaser reviews. Chec
   - Check the result against the PS Store rating calibration (row 58).
 - **Xbox** = PS5 ÷ r, with r ≈ 2–3 (B13). „Założenie analityka” for multi-platform releases; a subscription day-one release pushes Xbox purchases lower. Check against the Xbox Store rating calibration, and keep the assumption if the calibration range is too wide.
 - **Cross-buy programs** (one purchase valid on console and PC): count the licence once and say where.
-- **Sanity check**: a multi-platform total of roughly 2 × Steam („Założenie analityka”). Report the actual ratio in F26.
+- **Sanity check**: a multi-platform total of roughly 2 × Steam („Założenie analityka”) fits console-heavy releases; PC-heavy games and long early-access runs sit much closer to 1.2–1.5 × Steam. Tie the check to a known or assumed console share and report the actual ratio in F26.
 - On dashboards, show platform figures rounded, each with its low–high range.
 
 ## 6. Revenue and budget

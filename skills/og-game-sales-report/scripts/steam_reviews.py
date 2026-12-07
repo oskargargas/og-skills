@@ -119,12 +119,20 @@ def at_date(appid, day):
 def split(appid, day):
     url, buckets = histogram(appid)
     cutoff = dt.datetime.combine(day, dt.time(), tzinfo=dt.timezone.utc).timestamp()
-    sums = {"before": [0, 0], "after": [0, 0]}
-    for b in buckets:  # a bucket belongs to the side its start date falls on
-        side = "before" if b["date"] < cutoff else "after"
+    sums = {"before": [0, 0], "after": [0, 0], "straddling": [0, 0]}
+    straddle = None
+    for i, b in enumerate(buckets):
+        end = buckets[i + 1]["date"] if i + 1 < len(buckets) else time.time()
+        if end <= cutoff:
+            side = "before"
+        elif b["date"] >= cutoff:
+            side = "after"
+        else:  # the bucket (week or month) contains the split date: report it separately
+            side = "straddling"
+            straddle = dt.datetime.fromtimestamp(b["date"], dt.timezone.utc).date().isoformat()
         sums[side][0] += b["recommendations_up"]
         sums[side][1] += b["recommendations_down"]
-    out = {"appid": appid, "split_date": day.isoformat()}
+    out = {"appid": appid, "split_date": day.isoformat(), "straddling_bucket_start": straddle}
     for side, (up, down) in sums.items():
         out[f"{side}_reviews"] = up + down
         out[f"{side}_positive_pct"] = round(100 * up / (up + down), 1) if up + down else None
