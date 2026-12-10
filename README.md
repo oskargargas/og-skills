@@ -50,9 +50,13 @@ Maintain shared memory and run records with a user-invoked skill. `/og-memory se
 
 Run `/og-context-structure` to restructure a project's agent context: root and nested `AGENTS.md`, topic files, rules and context hooks. It detects the harness it runs in (Claude Code, Codex, OpenCode, Pi, Cursor) and the harnesses the repo serves, reports what loads when in each, and proposes a lean, `AGENTS.md`-only layout as a numbered plan. It edits only the items you accept, following `technical-writing` and `writing-for-agents`, then prints a prompt that estimates context cost before and after, and suggests `/eliminate-no-op` and [ContextScope](https://github.com/open-mercato/context-scope) as next steps.
 
+### og-qa-snap
+
+Audit and purge low-value, redundant, coverage-padding, and flaky tests across any language, test runner, or CI stack while preserving every sole guard for real production bugs. Runs in six disciplined phases: baseline measurement and protection-graph discovery, parser-based static inventory, rubric-driven read-only JSON verdicts across domain batches, mandatory adversarial over-cut review with source-verified surviving twins, dry-run-gated structural deletion and manual matrix trims, and per-file coverage collapse auditing with transparent threshold calibration. Supports `--dry-run`, scoped runs, `--skip-ci-logs`, and `--no-coverage-calibration`.
+
 ## Layout
 
-Each skill lives once in `skills/<name>/`, which is where the skills CLI installs from. To use a skill while working in this repo, `.agents/skills/<name>` (Codex) and `.claude/skills/<name>` (Claude Code) are symlinks to that folder, so both agents load the same files. `og-orchestrate`, `og-memory`, and `og-context-structure` are linked this way.
+Each skill lives once in `skills/<name>/`, which is where the skills CLI installs from. To use a skill while working in this repo, `.agents/skills/<name>` (Codex) and `.claude/skills/<name>` (Claude Code) are symlinks to that folder, so both agents load the same files. `og-orchestrate`, `og-memory`, `og-context-structure`, and `og-qa-snap` are linked this way.
 
 ## License
 

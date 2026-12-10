@@ -1,0 +1,3 @@
+interface:
+  display_name: "QA snap"
+  short_description: "Audit and purge low-value, redundant, and flaky tests while protecting sole guards"
