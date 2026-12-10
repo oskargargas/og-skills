@@ -43,11 +43,13 @@ class SetupTests(unittest.TestCase):
         self.run_setup('--apply')
         self.assertTrue((self.root / '.ai/runs/.gitkeep').is_file())
         self.assertTrue((self.root / '.ai/memories/.gitkeep').is_file())
+        self.assertTrue((self.root / '.ai/memory-archive/.gitkeep').is_file())
         self.check_links(self.root / '.ai/MEMORY.md')
         self.check_links(self.root / 'AGENTS.md')
         config = json.loads((self.root / '.ai/agentic.config.json').read_text())
         self.assertEqual(config, {'version': 1, 'paths': {
-            'runs': '.ai/runs', 'memory': '.ai/memories', 'memoryIndex': '.ai/MEMORY.md'}})
+            'runs': '.ai/runs', 'memory': '.ai/memories', 'memoryIndex': '.ai/MEMORY.md',
+            'memoryArchive': '.ai/memory-archive'}})
         before = self.snapshot()
         self.run_setup('--apply')
         self.assertEqual(self.snapshot(), before)
@@ -55,7 +57,8 @@ class SetupTests(unittest.TestCase):
     def test_existing_content_and_custom_paths_survive(self):
         self.write_config({'version': 1, 'tracker': 'custom', 'paths': {
             'runs': 'records/runs', 'memory': 'knowledge/my memories',
-            'memoryIndex': 'indexes/recall.md', 'specs': 'requirements'}})
+            'memoryIndex': 'indexes/recall.md', 'memoryArchive': 'knowledge/retired',
+            'specs': 'requirements'}})
         index = self.root / 'indexes/recall.md'
         index.parent.mkdir()
         index.write_text('# Existing index\n\nKeep this entry.\n')
@@ -68,6 +71,7 @@ class SetupTests(unittest.TestCase):
         self.assertIn('Keep this instruction.', (self.root / 'AGENTS.md').read_text())
         self.assertIn('Keep this too.\n\n@AGENTS.md', (self.root / 'CLAUDE.md').read_text())
         self.assertTrue((self.root / 'knowledge/my memories/.gitkeep').exists())
+        self.assertTrue((self.root / 'knowledge/retired/.gitkeep').exists())
         before = self.snapshot()
         self.run_setup('--apply')
         self.assertEqual(self.snapshot(), before)
@@ -148,6 +152,12 @@ class SetupTests(unittest.TestCase):
 
     def test_colliding_paths_do_not_write_anything(self):
         self.write_config({'paths': {'memoryIndex': '.ai/agentic.config.json'}})
+        before = self.snapshot()
+        self.run_setup('--apply', ok=False)
+        self.assertEqual(self.snapshot(), before)
+
+    def test_archive_colliding_with_memories_does_not_write_anything(self):
+        self.write_config({'paths': {'memoryArchive': '.ai/memories'}})
         before = self.snapshot()
         self.run_setup('--apply', ok=False)
         self.assertEqual(self.snapshot(), before)

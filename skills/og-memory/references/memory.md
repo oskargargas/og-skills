@@ -6,11 +6,12 @@ Every agent follows this mechanism through the project's `og-memory` block in `A
 
 Paths come from `paths` in `.ai/agentic.config.json`, written by `/og-memory setup`:
 
-| Key                 | Holds                              | Default         |
-| ------------------- | ---------------------------------- | --------------- |
-| `paths.runs`        | run records, one per run           | `.ai/runs`      |
-| `paths.memory`      | the memories, one file each        | `.ai/memories`  |
-| `paths.memoryIndex` | the index agents read before tasks | `.ai/MEMORY.md` |
+| Key                   | Holds                               | Default              |
+| --------------------- | ----------------------------------- | -------------------- |
+| `paths.runs`          | run records, one per run            | `.ai/runs`           |
+| `paths.memory`        | the memories, one file each         | `.ai/memories`       |
+| `paths.memoryIndex`   | the index agents read before tasks  | `.ai/MEMORY.md`      |
+| `paths.memoryArchive` | `.tgz` archives of retired memories | `.ai/memory-archive` |
 
 Paths may be relative to the project root or absolute. Render links relative to the document containing each link. The relative paths in the examples below illustrate the default layout; adapt them to configured paths. No framework, tracker, package manager or other skill is required.
 
@@ -49,6 +50,8 @@ The **index** holds one line per memory, newest first, within 200 lines and 25 0
 
 The text after the colon is the **trigger**: the task or area where an agent should open the memory.
 
+The **archive** in `paths.memoryArchive` holds every memory `/og-memory dream` retired, packed as one `.tgz` per pass, each memory unchanged except for an `Archived:` line. Packing keeps retired memories out of agents' reads and searches. Only dream unpacks it, to recognise a retired fact that comes back as a recurrence instead of retiring it again. Nothing is deleted from it.
+
 ## Query, use, record
 
 - **Query**: before a task or a decision, read the index and open each memory whose trigger matches.
@@ -62,7 +65,7 @@ The text after the colon is the **trigger**: the task or area where an agent sho
 
 ## Permanent docs
 
-A **permanent doc** is where a rule lives once it stops being a memory: agent instructions (`AGENTS.md`, `CLAUDE.md`, a package's own), the standards they point to (coding, testing, review), an ADR or other doc under `docs/`, or a skill's file or its project override in `.ai/skills/<skill>/SKILL.md`. `/og-memory dream` promotes memories into them.
+A **permanent doc** is where a rule lives once it stops being a memory: agent instructions (`AGENTS.md`, `CLAUDE.md`, a package's own), the standards they point to (coding, testing, review), an ADR or other doc under `docs/`, or a skill's file or its project override in `.ai/skills/<skill>/SKILL.md`. `/og-memory dream` promotes memories into them and archives the originals.
 
 ## Consolidation
 

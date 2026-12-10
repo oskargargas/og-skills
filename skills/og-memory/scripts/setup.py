@@ -14,6 +14,7 @@ DEFAULTS = {
     "runs": ".ai/runs",
     "memory": ".ai/memories",
     "memoryIndex": ".ai/MEMORY.md",
+    "memoryArchive": ".ai/memory-archive",
 }
 START = "<!-- og-memory:start"
 END = "<!-- og-memory:end -->"
@@ -40,10 +41,10 @@ def plan_setup(root, instruction_file=None):
         if not isinstance(paths[key], str) or not paths[key].strip():
             raise ValueError(f"paths.{key} must be a nonempty path")
     resolved = {key: (root / paths[key]).resolve() for key in DEFAULTS}
-    runs, memory, index = (resolved[key] for key in DEFAULTS)
-    if runs == memory or index == runs or index == memory:
-        raise ValueError("Runs, memories and index must use distinct paths")
-    for folder in (runs, memory):
+    runs, memory, index, archive = (resolved[key] for key in DEFAULTS)
+    if len({runs, memory, index, archive}) != 4:
+        raise ValueError("Runs, memories, index and archive must use distinct paths")
+    for folder in (runs, memory, archive):
         if folder.exists() and not folder.is_dir():
             raise ValueError(f"Expected a folder: {folder}")
     if index.exists() and not index.is_file():
@@ -57,7 +58,7 @@ def plan_setup(root, instruction_file=None):
             root / "AGENTS.md",
         )
     instructions = instructions.resolve()
-    outputs = (config_path, instructions, index, runs / ".gitkeep", memory / ".gitkeep")
+    outputs = (config_path, instructions, index, runs / ".gitkeep", memory / ".gitkeep", archive / ".gitkeep")
     if len(set(outputs)) != len(outputs):
         raise ValueError("Configuration, instructions, index and folder placeholders must use distinct files")
     for path in outputs:
@@ -66,7 +67,7 @@ def plan_setup(root, instruction_file=None):
                 raise ValueError(f"Expected a parent folder: {parent}")
     reference = SKILL / "references/memory.md"
     block = (SKILL / "templates/agents-md-block.md").read_text().strip()
-    values = {key: paths[key] for key in ("runs", "memory", "memoryIndex")}
+    values = {key: paths[key] for key in DEFAULTS}
     values.update(reference=link(reference, instructions), formats=f"[Memory and run records]({link(reference, instructions)})")
     for key, value in values.items():
         block = block.replace("{" + key + "}", value)
@@ -94,7 +95,7 @@ def plan_setup(root, instruction_file=None):
     # Avoid rewriting an existing config solely to change its formatting.
     if not config_path.exists() or json.loads(config_path.read_text()) != config:
         proposals[config_path] = json.dumps(config, indent=2) + "\n"
-    for folder in (runs, memory):
+    for folder in (runs, memory, archive):
         keep = folder / ".gitkeep"
         if not keep.exists():
             proposals[keep] = ""

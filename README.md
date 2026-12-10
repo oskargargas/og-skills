@@ -24,13 +24,13 @@ Nothing is copied into the project beyond a short managed block in `AGENTS.md`, 
 
 Commands (`/og-skill-overrides <command>`):
 
-| Command | Does |
-|---|---|
-| `help` | show the commands |
-| `setup` | wire the project: `AGENTS.md` block, `.ai/` folders, optional `.ai/agentic.config.json`, optional hooks |
-| `update` | rerun setup, refresh the managed block |
-| `override <skill> <change>` | create or extend an override for an installed skill |
-| `hooks [agent ...]` | add a deterministic hook that injects the override on skill invocation (Claude Code and Codex built in; other agents researched on request) |
+| Command                     | Does                                                                                                                                        |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `help`                      | show the commands                                                                                                                           |
+| `setup`                     | wire the project: `AGENTS.md` block, `.ai/` folders, optional `.ai/agentic.config.json`, optional hooks                                     |
+| `update`                    | rerun setup, refresh the managed block                                                                                                      |
+| `override <skill> <change>` | create or extend an override for an installed skill                                                                                         |
+| `hooks [agent ...]`         | add a deterministic hook that injects the override on skill invocation (Claude Code and Codex built in; other agents researched on request) |
 
 Background research with sources is in [`docs/research/`](docs/research/).
 
@@ -42,9 +42,9 @@ Model ids, provider ids and reasoning levels live in the `orchestrate` section o
 
 ### og-memory
 
-Maintain shared memory and run records with a user-invoked skill. `/og-memory setup` creates `.ai/runs/`, `.ai/memories/`, `.ai/MEMORY.md`, and a managed instruction block. Paths live in `.ai/agentic.config.json`; setup preserves existing values and content. The bundled Python helper previews changes before applying them and supports projects without Git or a package manager.
+Maintain shared memory and run records with a user-invoked skill. `/og-memory setup` creates `.ai/runs/`, `.ai/memories/`, `.ai/memory-archive/`, `.ai/MEMORY.md`, and a managed instruction block. Paths live in `.ai/agentic.config.json`; setup preserves existing values and content. The bundled Python helper previews changes before applying them and supports projects without Git or a package manager.
 
-`/og-memory dream [dry-run] [cutoff]` reviews older memories and promotes, merges, compresses, or removes them based on their content and recorded use. A dry run changes no files. Both commands require explicit invocation.
+`/og-memory dream [dry-run] [cutoff]` reviews older memories and promotes, merges, compresses, or archives them based on their content and recorded use. Retired memories are packed into one `.tgz` per pass in `.ai/memory-archive/`, out of reach of ordinary agents' reads and searches, and are never deleted. Before archiving or compressing a memory, dream unpacks the archive to a temporary folder and searches it for the same fact, and a fact that comes back is kept instead of retired again. A dry run changes no files. Both commands require explicit invocation.
 
 ### og-context-structure
 
