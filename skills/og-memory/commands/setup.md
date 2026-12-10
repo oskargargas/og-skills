@@ -8,7 +8,7 @@ Show the human every change before you write it. Existing authorization to apply
 
 Read what exists, nothing assumed:
 
-- `.ai/agentic.config.json`: which of `paths.runs`, `paths.memory` and `paths.memoryIndex` are set.
+- `.ai/agentic.config.json`: which of `paths.runs`, `paths.memory`, `paths.memoryIndex` and `paths.memoryArchive` are set.
 - The folders and index those keys name, or the defaults. Also look for an older store under another name (`lessons/`, `wiki/`, `sessions/`, a `MEMORY.md` elsewhere).
 - `AGENTS.md`, `CLAUDE.md`, `.claude/CLAUDE.md`: which exist, whether one carries the `og-memory:start` marker, and which unmanaged lines already state the memory or run-record rules.
 - Format docs the project already has for run records or memories, such as a README in `.ai/`.
@@ -22,7 +22,7 @@ Add each missing key with its default from [the store table](../references/memor
 
 ## 3. Folders and index
 
-- Create the runs and memory folders when missing, each with a `.gitkeep`. The defaults reproduce the shared layout: `.ai/runs/`, `.ai/memories/`, and `.ai/MEMORY.md`. Other `.ai/` folders belong to their project workflows and are not required by this skill.
+- Create the runs, memory and archive folders when missing, each with a `.gitkeep`. The defaults reproduce the shared layout: `.ai/runs/`, `.ai/memories/`, `.ai/memory-archive/`, and `.ai/MEMORY.md`. Other `.ai/` folders belong to their project workflows and are not required by this skill.
 - Create the index when missing, with a `# Memory` header, one line per memory, and links to the configured memory folder and format reference.
 
 - An older store: offer to move it into these paths, and name the files whose links would need repointing. Move it only when the human agrees.
@@ -37,7 +37,7 @@ Pick the file:
 
 Fill [`templates/agents-md-block.md`](../templates/agents-md-block.md):
 
-- `{runs}`, `{memory}`, `{memoryIndex}`: the configured paths.
+- `{runs}`, `{memory}`, `{memoryIndex}`, `{memoryArchive}`: the configured paths.
 - `{reference}`: a link to this skill's `references/memory.md`, relative to the instruction file. A skill installed outside the repository can use a relative path outside it. Re-run setup if the installation moves.
 - `{formats}`: links to the project's own format docs for run records and memories, or to the reference when it has none.
 
