@@ -112,10 +112,12 @@ class SetupTests(unittest.TestCase):
     def test_refresh_adds_run_record_commit_rule(self):
         self.run_setup('--apply')
         instructions = self.root / 'AGENTS.md'
-        rule = re.compile(r'(?m)^- Commit a run record only in the same commit as the work it records.*\n')
+        rule = re.compile(r'(?m)^- Stage the run record in every commit of the work it records.*\n')
         current = instructions.read_text()
-        self.assertRegex(current, rule)
-        self.assertIn('only run-record changes goes to the human as a proposal', current)
+        line = rule.search(current).group()
+        self.assertIn("add a commit's SHA with the next such commit", line)
+        self.assertIn('only run-record changes goes to the human as a proposal', line)
+        self.assertIn('never make or push one yourself', line)
         instructions.write_text(rule.sub('', current))
         self.run_setup('--apply')
         self.assertEqual(instructions.read_text(), current)

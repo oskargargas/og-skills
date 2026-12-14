@@ -29,8 +29,8 @@ Create it once you start changing files. Update Progress and Log after every pro
 
 Commit a run record only together with the work it records. This holds for every commit, whether you make it or a skill does, such as a review that autofixes or a step that stages everything:
 
-- Stage the run record in the same commit as the change it describes.
-- When the only staged or pending changes are in run records, make no commit and push nothing. Propose the commit to the human, and wait for their answer.
+- Stage the run record in every commit of the change it describes.
+- Make no commit whose changes are all in run records, and push no such commit that already exists. Propose it to the human, and wait for their answer. Check each commit you would make or push, not the working tree: an unstaged record change never holds back a commit or push of other work.
 - A commit cannot hold its own SHA. Name the step in Progress, and write the SHA in with the next commit that carries other changes.
 - A pipeline skill that owns its branch commits its run folder with each step's code, as its contract says.
 
