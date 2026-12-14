@@ -109,6 +109,17 @@ class SetupTests(unittest.TestCase):
         self.assertNotIn('## Outdated', text)
         self.assertEqual(text.count('<!-- og-memory:start'), 1)
 
+    def test_refresh_adds_run_record_commit_rule(self):
+        self.run_setup('--apply')
+        instructions = self.root / 'AGENTS.md'
+        rule = re.compile(r'(?m)^- Commit a run record only in the same commit as the work it records.*\n')
+        current = instructions.read_text()
+        self.assertRegex(current, rule)
+        self.assertIn('only run-record changes goes to the human as a proposal', current)
+        instructions.write_text(rule.sub('', current))
+        self.run_setup('--apply')
+        self.assertEqual(instructions.read_text(), current)
+
     def test_refresh_preserves_project_format_links(self):
         self.run_setup('--apply')
         instructions = self.root / 'AGENTS.md'

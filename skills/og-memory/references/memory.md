@@ -20,12 +20,19 @@ Paths may be relative to the project root or absolute. Render links relative to 
 A **run record** is the episodic store and the handoff: one file per run or session that changes the repository, named `YYYY-MM-DD-<slug>.md`. Without a project format, it has a header (started, human, agent, branch, Status) and these sections:
 
 - **Goal**: the first prompt, quoted verbatim with secrets redacted.
-- **Progress**: the steps and gates as checkboxes, with commits. Another session resumes from the first unchecked one.
+- **Progress**: the steps and gates as checkboxes, each finished step with its commit SHA once a later commit can record it. Another session resumes from the first unchecked one.
 - **Log**: `HH:MM Human:` with each later prompt quoted verbatim with secrets redacted, and `HH:MM Agent:` with what was done, times read from the clock.
 - **Decisions**, **What changed**, **Verification**, **Open ends**.
 - **Memories**: each memory this work added, changed or removed, and its uses.
 
 Create it once you start changing files. Update Progress and Log after every prompt and finished task. A pipeline skill's plan or run folder that carries these sections is the record.
+
+Commit a run record only together with the work it records. This holds for every commit, whether you make it or a skill does, such as a review that autofixes or a step that stages everything:
+
+- Stage the run record in the same commit as the change it describes.
+- When the only staged or pending changes are in run records, make no commit and push nothing. Propose the commit to the human, and wait for their answer.
+- A commit cannot hold its own SHA. Name the step in Progress, and write the SHA in with the next commit that carries other changes.
+- A pipeline skill that owns its branch commits its run folder with each step's code, as its contract says.
 
 ## Memories
 
