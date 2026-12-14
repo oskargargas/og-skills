@@ -30,7 +30,7 @@ A pipeline skill is any skill that drives a goal through its own sequence of ste
 Follow the memory and run-record rules reached through the project's agent instructions. `og-memory setup` installs those rules; this skill adds only orchestration timing and progress:
 
 - Create the run record once the plan is accepted. Keep the step table, gate table, and one line for each gate verdict, decision or correction; omit narrative per step. Update Progress after each report.
-- Keep run-record-only commits local while CI runs on the branch; push them with the next code commit or at a gate, so a newer push does not cancel the current run.
+- Each step's commit carries the run-record changes made since the last one. A record-only change, such as Progress after the last step, waits for the next step's commit or goes to the user as a proposed commit at a gate.
 - If the project has no memory instructions, offer `/og-memory setup` for the user to invoke. Until a record workflow is configured, keep the plan and progress in the conversation.
 
 ## Tiers

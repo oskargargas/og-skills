@@ -42,7 +42,7 @@ Model ids, provider ids and reasoning levels live in the `orchestrate` section o
 
 ### og-memory
 
-Maintain shared memory and run records with a user-invoked skill. `/og-memory setup` creates `.ai/runs/`, `.ai/memories/`, `.ai/memory-archive/`, `.ai/MEMORY.md`, and a managed instruction block. Paths live in `.ai/agentic.config.json`; setup preserves existing values and content. The bundled Python helper previews changes before applying them and supports projects without Git or a package manager.
+Maintain shared memory and run records with a user-invoked skill. `/og-memory setup` creates `.ai/runs/`, `.ai/memories/`, `.ai/memory-archive/`, `.ai/MEMORY.md`, and a managed instruction block. Paths live in `.ai/agentic.config.json`; setup preserves existing values and content. The block also has agents commit a run record only with the work it records; a commit that would hold only run-record changes is proposed to the human instead of made. The bundled Python helper previews changes before applying them and supports projects without Git or a package manager.
 
 `/og-memory dream [dry-run] [cutoff]` reviews older memories and promotes, merges, compresses, or archives them based on their content and recorded use. Retired memories are packed into one `.tgz` per pass in `.ai/memory-archive/`, out of reach of ordinary agents' reads and searches, and are never deleted. Before archiving or compressing a memory, dream unpacks the archive to a temporary folder and searches it for the same fact, and a fact that comes back is kept instead of retired again. A dry run changes no files. Both commands require explicit invocation.
 
